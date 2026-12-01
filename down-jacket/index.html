@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D65C2A'/%3E%3Cpath d='M24 11l8 5 8-5 10 8 4 14-8 3v18H18V36l-8-3 4-14z' fill='%23FFFFFF'/%3E%3Cpath d='M18 30h28M18 42h28M32 16v38' stroke='%23D65C2A' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23D65C2A'/%3E%3Cpath d='M24 11l8 5 8-5 10 8 4 14-8 3v18H18V36l-8-3 4-14z' fill='%23FFFFFF'/%3E%3Cpath d='M18 30h28M18 42h28M32 16v38' stroke='%23D65C2A' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<title>温酒盏宝藏小工具之羽绒服性价比计算器</title>
+<meta name="description" content="填 6 个参数，算出这件羽绒服有多暖、值不值——买羽绒服不踩雷。">
+<meta name="theme-color" content="#D65C2A">
+<meta property="og:title" content="温酒盏宝藏小工具之羽绒服性价比计算器">
+<meta property="og:description" content="填 6 个参数，算出这件羽绒服有多暖、值不值——买羽绒服不踩雷。">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#F7F4EE; --card:#FFFFFF; --ink:#23201B; --muted:#6E675C; --line:#E7DFD3;
+  --orange:#D65C2A; --orange-soft:#FDF0E9; --blue:#265C8F; --blue-soft:#EBF1F7;
+  --red:#B42318; --red-soft:#FDF0EF; --green:#2E7D4F; --green-soft:#EBF5EF;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.3;margin:6px 0 8px;font-weight:800;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+.formula-strip{background:var(--ink);color:#F7F4EE;border-radius:var(--radius);padding:16px 18px;margin:16px 0}
+.formula-strip .f{font-size:16px;font-weight:700;line-height:1.7;word-break:break-all}
+.formula-strip .n{font-size:13px;color:#CFC8BA;margin-top:6px}
+.wx-entry{margin:14px 0 4px;text-align:center}
+.wx-btn{appearance:none;background:var(--orange-soft);border:2px solid var(--orange);color:var(--ink);border-radius:999px;padding:12px 20px;min-height:48px;font-size:16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;max-width:100%}
+.wx-btn:active{transform:scale(.98)}
+.wx-overlay{display:none;position:fixed;inset:0;background:rgba(35,32,27,.55);z-index:50;align-items:center;justify-content:center;padding:20px}
+.wx-overlay.show{display:flex}
+.wx-modal{position:relative;background:var(--card);border-radius:20px;max-width:380px;width:100%;padding:26px 22px 22px;text-align:center;box-shadow:0 12px 40px rgba(35,32,27,.25)}
+.wx-modal h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.wx-modal .wx-sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.wx-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border:none;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;border-radius:999px}
+.wx-id{border:2px dashed #C9BFA9;border-radius:14px;padding:14px 10px;font-size:32px;font-weight:900;letter-spacing:1px;color:var(--orange);word-break:break-all;-webkit-user-select:text;user-select:text}
+.wx-copy{appearance:none;width:100%;margin-top:16px;background:var(--orange);border:none;color:#fff;border-radius:999px;min-height:48px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.wx-copy:active{transform:scale(.98)}
+.wx-tip{min-height:22px;margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 18px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.ghost-blue{color:var(--blue);border-color:#C4D3E2;background:var(--blue-soft)}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin-top:16px;box-shadow:0 2px 10px rgba(60,45,20,.05)}
+.card h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--orange-soft);color:var(--orange)}
+.tag.blue{background:var(--blue-soft);color:var(--blue)}
+.card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field .inwrap{display:flex;align-items:center;gap:6px}
+.field input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:17px;background:#FFFEFB;color:var(--ink);outline:none}
+.field input:focus{border-color:var(--orange)}
+.unit{font-size:14px;color:var(--muted);white-space:nowrap}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;min-height:46px}
+.seg button{flex:1;border:none;font-size:15px;font-weight:600;cursor:pointer;background:#FFFEFB;color:var(--muted);padding:10px 4px;text-align:center;min-height:46px;font-family:inherit}
+.seg button.on{background:var(--blue);color:#fff}
+.downseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.downseg button{appearance:none;border:1.5px solid var(--line);border-radius:12px;background:#FFFEFB;color:var(--muted);font-size:15px;font-weight:700;min-height:46px;padding:10px 6px;cursor:pointer;font-family:inherit;text-align:center}
+.downseg button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.downtag{display:inline-block;font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px;background:var(--orange-soft);color:var(--orange);margin-bottom:10px}
+.compare .cnote{border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;margin:10px 0}
+.compare .cnote.same{background:#2E4636;color:#D9EFDF;border:1px solid #4A7A58}
+.compare .cnote.cross{background:#5A3A1E;color:#FFE3C2;border:1.5px solid #C97B2D;font-weight:600}
+.result{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px}
+.bigrow{display:flex;gap:12px;flex-wrap:wrap}
+.big{flex:1;min-width:140px;border-radius:14px;padding:14px 16px;text-align:center}
+.big.w{background:var(--orange-soft)}
+.big.v{background:var(--blue-soft)}
+.big .num{font-size:42px;font-weight:800;line-height:1.1}
+.big.w .num{color:var(--orange)} .big.v .num{color:var(--blue)}
+.big .lab{font-size:13px;color:var(--muted);font-weight:600}
+.badge{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--card);color:var(--ink)}
+.steps{list-style:none;margin:14px 0 0;padding:0;font-size:14.5px}
+.steps li{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid #F1EBDF}
+.steps li:last-child{border-bottom:none}
+.steps .sv{font-weight:700;white-space:nowrap}
+.warn{display:none;background:var(--red-soft);border:1.5px solid #F0C4C0;color:var(--red);border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;margin-top:14px}
+.warn.show{display:block}
+.empty{color:var(--muted);font-size:14px;background:#FBF8F2;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+.compare{display:none;background:var(--ink);color:#F7F4EE;border-radius:var(--radius);padding:18px;margin-top:16px}
+.compare.show{display:block}
+.compare h2{margin:0 0 10px;font-size:18px;color:#fff}
+.compare .crow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #3A362E;font-size:15px}
+.compare .crow:last-child{border-bottom:none}
+.compare b{color:#FFB38A}
+details.card summary{cursor:pointer;font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center}
+details .body{margin-top:10px;font-size:14.5px;color:#3D382F}
+details .body p{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:#FBF8F2}
+.mono{font-weight:700;background:#FBF8F2;border-radius:10px;padding:10px 12px;word-break:break-all}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+.save-note{font-size:13px;color:var(--muted);margin-top:8px}
+.tip{font-size:12.5px;color:var(--muted);margin:5px 0 0;line-height:1.5}
+.guide h3{font-size:15.5px;margin:16px 0 4px;color:var(--orange)}
+.guide h3:first-child{margin-top:4px}
+.guide p{margin:4px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>温酒盏宝藏小工具之<br>羽绒服性价比计算器</h1>
+  <p class="sub">填五个数，算出两件羽绒服谁更暖、谁更值。保暖看保暖值，值不值看性价比，别再只盯着充绒量买。</p>
+
+  <div class="wx-entry">
+    <button class="wx-btn" id="wxOpenBtn" type="button">👉 点我，领取更多免费宝藏男士小工具</button>
+  </div>
+
+  <div class="wx-overlay" id="wxOverlay">
+    <div class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+      <button class="wx-close" id="wxCloseBtn" type="button" aria-label="关闭">×</button>
+      <h3 id="wxTitle">免费宝藏男士小工具</h3>
+      <p class="wx-sub">加个微信，新工具做好了第一时间发你</p>
+      <div class="wx-id" id="wxNum"></div>
+      <button class="wx-copy" id="wxCopyBtn" type="button">复制微信号</button>
+      <p class="wx-tip" id="wxTip"></p>
+    </div>
+  </div>
+
+  <div class="formula-strip">
+    <div class="f">保暖值 ＝ 充绒量 × 绒子含量 × 衣长系数 × 蓬松系数 × 清洁系数</div>
+    <div class="f">性价比 ＝ 保暖值 ÷ 到手价 × 100</div>
+    <div class="n">这是自创的选衣指数，不是国家标准。面料防风、防钻绒、做工这些进不了公式，先当入场券另看。</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn primary" id="demoBtn" type="button">填入示例</button>
+    <button class="btn" id="clearBtn" type="button">清除已填数据</button>
+  </div>
+  <p class="save-note">你填的数字只存在这台设备的浏览器里，不上传；点上面按钮可以一键清除。</p>
+
+  <!-- 衣服 A -->
+  <section class="card" data-jacket="a">
+    <h2>衣服 A <span class="tag">先算这件</span></h2>
+    <p class="hint">先选绒种，再填数：充绒量、绒子含量看水洗标；衣长看尺码表或自己量；蓬松度、浊度看检测报告，没有报告就看详情页标注。</p>
+    <div class="grid">
+      <div class="field full"><label>绒种（必选，先选这个）</label>
+        <div class="downseg" id="a-downseg">
+          <button type="button" data-down="白鹅绒">白鹅绒</button>
+          <button type="button" data-down="灰鹅绒">灰鹅绒</button>
+          <button type="button" data-down="白鸭绒">白鸭绒</button>
+          <button type="button" data-down="灰鸭绒">灰鸭绒</button>
+        </div>
+        <p class="tip">水洗标和详情页上都会写。不同绒种先分开看——跨绒种比性价比要打折看，原因在下面指南里。</p>
+      </div>
+      <div class="field full"><label>名称（选填）</label><div class="inwrap"><input type="text" id="a-name" placeholder="比如：某品牌鹅绒服"></div></div>
+      <div class="field"><label>充绒量</label><div class="inwrap"><input type="number" inputmode="decimal" id="a-fill" placeholder="210"><span class="unit">克</span></div><p class="tip">填充的总重量，不是真绒。水洗标上找，注意看是哪个码的数。</p></div>
+      <div class="field"><label>绒子含量</label><div class="inwrap"><input type="number" inputmode="decimal" id="a-content" placeholder="95"><span class="unit">%</span></div><p class="tip">真绒占多少，水洗标上找。85% 算不错，90% 往上是好绒档。</p></div>
+      <div class="field"><label>衣长</label><div class="inwrap"><input type="number" inputmode="decimal" id="a-len" placeholder="70"><span class="unit">厘米</span></div><p class="tip">尺码表上找，或量后中长。长款克数天然高，工具会折算了再比。</p></div>
+      <div class="field"><label>浊度（清洁度）</label><div class="inwrap"><input type="number" inputmode="decimal" id="a-turb" placeholder="1000"><span class="unit">毫米</span></div><p class="tip">绒洗得干不干净，检测报告上找。500 才合格，1000 算干净。</p></div>
+      <div class="field full"><label>蓬松度数值</label><div class="inwrap"><input type="number" inputmode="decimal" id="a-loft" placeholder="800"></div><p class="tip">检测报告或详情页上找。一克绒能支多大摊子，越大越暖。标厘米和标蓬是两套单位，别混。</p></div>
+      <div class="field full"><label>蓬松度单位（二选一）</label>
+        <div class="seg" id="a-seg">
+          <button type="button" id="a-seg-cm">厘米（国标）</button>
+          <button type="button" id="a-seg-fp" class="on">蓬（美标）</button>
+        </div>
+      </div>
+      <div class="field full"><label>到手价（选填，不填只算保暖值）</label><div class="inwrap"><input type="number" inputmode="decimal" id="a-price" placeholder="含券、含税的实付价"><span class="unit">元</span></div></div>
+    </div>
+    <div class="warn" id="a-warn">浊度不到 500 毫米，没到国家标准合格线，绒洗得不干净：容易有味、结团，保暖掉得快。这件不建议买，不用再算了。</div>
+    <div class="result" id="a-result"></div>
+  </section>
+
+  <!-- 衣服 B -->
+  <section class="card" data-jacket="b">
+    <h2>衣服 B <span class="tag blue">拿来对比</span></h2>
+    <p class="hint">只买一件可以不填这栏；两件都填完，下面自动并排对比。绒种也要选，跟 A 是不是同一种绒，会影响对比怎么读。</p>
+    <div class="grid">
+      <div class="field full"><label>绒种（必选，先选这个）</label>
+        <div class="downseg" id="b-downseg">
+          <button type="button" data-down="白鹅绒">白鹅绒</button>
+          <button type="button" data-down="灰鹅绒">灰鹅绒</button>
+          <button type="button" data-down="白鸭绒">白鸭绒</button>
+          <button type="button" data-down="灰鸭绒">灰鸭绒</button>
+        </div>
+        <p class="tip">水洗标和详情页上都会写。</p>
+      </div>
+      <div class="field full"><label>名称（选填）</label><div class="inwrap"><input type="text" id="b-name" placeholder="比如：另一件短款"></div></div>
+      <div class="field"><label>充绒量</label><div class="inwrap"><input type="number" inputmode="decimal" id="b-fill" placeholder="克数"><span class="unit">克</span></div><p class="tip">填充的总重量，不是真绒。水洗标上找，注意看是哪个码的数。</p></div>
+      <div class="field"><label>绒子含量</label><div class="inwrap"><input type="number" inputmode="decimal" id="b-content" placeholder="%"><span class="unit">%</span></div><p class="tip">真绒占多少，水洗标上找。85% 算不错，90% 往上是好绒档。</p></div>
+      <div class="field"><label>衣长</label><div class="inwrap"><input type="number" inputmode="decimal" id="b-len" placeholder="厘米"><span class="unit">厘米</span></div><p class="tip">尺码表上找，或量后中长。长款克数天然高，工具会折算了再比。</p></div>
+      <div class="field"><label>浊度（清洁度）</label><div class="inwrap"><input type="number" inputmode="decimal" id="b-turb" placeholder="毫米"><span class="unit">毫米</span></div><p class="tip">绒洗得干不干净，检测报告上找。500 才合格，1000 算干净。</p></div>
+      <div class="field full"><label>蓬松度数值</label><div class="inwrap"><input type="number" inputmode="decimal" id="b-loft" placeholder="数值"></div><p class="tip">检测报告或详情页上找。一克绒能支多大摊子，越大越暖。标厘米和标蓬是两套单位，别混。</p></div>
+      <div class="field full"><label>蓬松度单位（二选一）</label>
+        <div class="seg" id="b-seg">
+          <button type="button" id="b-seg-cm">厘米（国标）</button>
+          <button type="button" id="b-seg-fp" class="on">蓬（美标）</button>
+        </div>
+      </div>
+      <div class="field full"><label>到手价（选填）</label><div class="inwrap"><input type="number" inputmode="decimal" id="b-price" placeholder="含券、含税的实付价"><span class="unit">元</span></div></div>
+    </div>
+    <div class="warn" id="b-warn">浊度不到 500 毫米，没到国家标准合格线，绒洗得不干净：容易有味、结团，保暖掉得快。这件不建议买，不用再算了。</div>
+    <div class="result" id="b-result"></div>
+  </section>
+
+  <section class="compare" id="compare"></section>
+
+  <details class="card guide">
+    <summary>看懂这几个数 · 选羽绒服指南（点开看）</summary>
+    <div class="body">
+      <h3>先认绒种：比之前先把这一栏对齐</h3>
+      <p>绒分两步认：先分鸭绒还是鹅绒，再分白绒还是灰绒，一共四种——白鹅绒、灰鹅绒、白鸭绒、灰鸭绒，水洗标和详情页上都会写明。谈保暖和性价比之前先把绒种对齐，不然比出来的数容易误导人。</p>
+      <p><b>白与灰，只是颜色。</b>白绒比灰绒贵，贵的原因只有一个：浅色、薄面料的衣服用灰绒会透出颜色，白绒不透色。论保暖，白绒灰绒没有任何区别——为「白」多花的钱，买的是好看，不是暖和。</p>
+      <p><b>鸭绒和鹅绒，差别在绒朵。</b>鹅绒绒朵天生比鸭绒大，蓬松度更高，还更耐久回弹、气味更小。但公式不会给鹅绒额外加分：它绒朵大的优势，已经实打实算在蓬松度那一项里了，再加一次就是重复计算。鹅绒还有一项鸭绒没有的纯度指标——「鹅毛绒含量 ≥85%」，是查这批鹅绒纯不纯的，看鹅绒服的检测报告时可以多留意这一行。</p>
+      <p>所以对比的规矩是：<b>同绒种，W 和 V 都可以直接比；跨绒种，W 可以直比</b>（保暖是物理，测出来多少就是多少），<b>但 V 只供参考</b>——鹅绒贵出来的那部分，有不少花在耐久、回弹和气味上，这些公式算不进去。</p>
+      <h3>充绒量：填进去的绒有多重</h3>
+      <p>它只是填充的总重量，不是真绒的重量。两个坑要躲：一是看清是哪个码的数，大码天生填得多；二是长短款不能直接比克数，长款面积大，克数天然就高。</p>
+      <h3>绒子含量：里面有多少是真绒</h3>
+      <p>别跟旧词「含绒量」混，那是老说法，现在看绒子含量。85% 算不错，90% 往上是好绒档。还有个冷知识：标 90、实测 85 也算合格，国标给成品留了 -5 个百分点的允差。</p>
+      <h3>为什么两个数要乘起来</h3>
+      <p>充绒量 × 绒子含量，才是你真正穿在身上的绒子量。只看充绒量，等于只看总重，没看里面有多少是真绒——这是买羽绒服最常见的坑。</p>
+      <h3>衣长折算：把长短款拉到同一把尺</h3>
+      <p>长款面积大、克数高，不折算根本比不出高下。工具会把每件都折算成 100 厘米衣长的等效真绒，再来比谁的料更足。</p>
+      <h3>蓬松度：一克绒能支多大摊子</h3>
+      <p>说人话就是这个。绒是支架，锁住的静止空气才是保暖层：摊子支得越大，存住的空气越多，越暖、还越轻。两套单位千万别混：国标用厘米，是小数字；美标用多少蓬，是大数字。1000 不是蓬松度，那是浊度的数。</p>
+      <h3>清洁度（浊度）：这批绒洗得干不干净</h3>
+      <p>500 毫米才合格，1000 以上算干净。它管的不是第一个冬天暖不暖，而是保暖能保持几个冬天：绒没洗干净，残脂高了会黏绒结团、掉蓬松、还有味。所以公式里只给它小幅修正，不合格的直接淘汰。</p>
+      <h3>为什么蓬松度除以 16</h3>
+      <p>16 厘米是国标里好绒的门槛——90% 鸭绒的蓬松度要求就是不低于 16.0 厘米。公式把这个门槛定成 1.0：高于它加分，低于它打折，一眼就懂。再放心一句：基准选 16 还是 17，不影响两件衣服谁排前面，只是让算出来的数值落在好读的区间。</p>
+      <h3>为什么美标除以 650</h3>
+      <p>650 蓬是美标好绒的起步线，大致对应国标的 16 厘米。同一个逻辑、同一把尺：标厘米就除以 16，标多少蓬就除以 650，算出来的系数能对得上。</p>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>公式说明（点开看）</summary>
+    <div class="body">
+      <p><b>一整套公式：</b></p>
+      <p class="mono">保暖值 ＝ 充绒量 × 绒子含量 ×（100 ÷ 衣长）× 蓬松系数 × 清洁系数</p>
+      <p class="mono">性价比 ＝ 保暖值 ÷ 到手价 × 100</p>
+      <p><b>五个数从哪来：</b>充绒量、绒子含量看衣服的水洗标（注意要用你买那个码的数）；衣长看尺码表或拿软尺量后中长；蓬松度、浊度看检测报告，商家没给报告的，看详情页标注，两个都没有的要留个心眼。</p>
+      <p><b>为什么要折算衣长：</b>长款天生充绒多，直接比克数不公平。先都折算成 100 厘米衣长的等效真绒，长短款才在同一把尺上。</p>
+      <p><b>蓬松系数：</b>标厘米的，用数值 ÷ 16（16 厘米是好绒门槛，定为 1.0）；标多少「蓬」的，用数值 ÷ 650（650 蓬是好绒起步线）。蓬松度有两套单位：厘米是国标，多少蓬是美标，别混。1000 不是蓬松度，那是浊度的数，谁宣传「1000 蓬」先打个问号。</p>
+      <p><b>清洁系数按浊度分档：</b></p>
+      <table>
+        <tr><th>浊度（毫米）</th><th>清洁系数</th><th>说明</th></tr>
+        <tr><td>1000 及以上</td><td>1.00</td><td>洗得很干净，不扣分</td></tr>
+        <tr><td>700 ～ 999</td><td>0.97</td><td>干净，小扣</td></tr>
+        <tr><td>500 ～ 699</td><td>0.94</td><td>刚过合格线，再扣一点</td></tr>
+        <tr><td>不到 500</td><td>不合格</td><td>低于国家标准线，直接淘汰</td></tr>
+      </table>
+      <p>清洁度管的不是第一个冬天的保暖，是保暖能保持几个冬天：绒没洗干净，油脂残留会让绒黏连结团、受潮掉蓬，所以只给它小幅修正的权重，不让它喧宾夺主。</p>
+      <p><b>评级参考：</b>保暖值不到 150 是轻薄款，150～220 日常保暖，220～300 很保暖，300 以上高保暖。性价比 30 以上很值，22～30 合理，15～22 偏贵，不到 15 就是贵了。评级只是参考，买之前还要看面料防风、防钻绒和做工。</p>
+      <p>鸭绒鹅绒都能用这套公式算，但对比要先对齐绒种：同绒种，W 和 V 都可以直接比；跨绒种，W 可以直比，V 只供参考——鹅绒贵在绒朵大、更耐久回弹、气味更小，这些公式没算进去。公式也不会给鹅绒额外加分，它蓬松度天生高，优势已经算在蓬松系数里了。</p>
+    </div>
+  </details>
+
+  <p class="foot">提醒：算的时候用标称值算的是名义结果，有检测报告的优先用报告上的实测值。充绒量记得乘绒子含量才是真绒量——只看充绒量，是买羽绒服最常见的坑。</p>
+</main>
+
+<script>
+(function(){
+  var KEY='down-jacket-calc-v1';
+  var ids=['name','fill','content','len','turb','loft','price'];
+  function $(id){return document.getElementById(id);}
+  function num(v){var n=parseFloat(v);return isNaN(n)?null:n;}
+  function fmt(n,d){return n.toFixed(d==null?0:d).replace(/\.?0+$/,'');}
+  var units={a:'fp',b:'fp'};
+  var downs={a:'',b:''};
+  function downOf(p){return downs[p]||'';}
+  function setDown(p,v){downs[p]=v;paintDown(p);}
+  function paintDown(p){
+    var btns=document.querySelectorAll('#'+p+'-downseg button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].className=(btns[i].getAttribute('data-down')===downOf(p)?'on':'');
+    }
+  }
+  function unitOf(p){return units[p]||'fp';}
+  function setUnit(p,u){units[p]=u;paintSeg(p);}
+  function paintSeg(p){
+    var u=unitOf(p);
+    $(''+p+'-seg-cm').className=(u==='cm'?'on':'');
+    $(''+p+'-seg-fp').className=(u==='fp'?'on':'');
+  }
+  function cleanCoef(t){
+    if(t>=1000)return 1.00;
+    if(t>=700)return 0.97;
+    if(t>=500)return 0.94;
+    return null;
+  }
+  function wRate(w){
+    if(w<150)return '轻薄款';
+    if(w<220)return '日常保暖';
+    if(w<300)return '很保暖';
+    return '高保暖';
+  }
+  function vRate(v){
+    if(v>=30)return '很值';
+    if(v>=22)return '合理';
+    if(v>=15)return '偏贵';
+    return '贵';
+  }
+  function calc(p){
+    var fill=num($(p+'-fill').value), content=num($(p+'-content').value),
+        len=num($(p+'-len').value), turb=num($(p+'-turb').value),
+        loft=num($(p+'-loft').value), price=num($(p+'-price').value);
+    var warn=$(p+'-warn');
+    if(turb!==null && turb<500){warn.className='warn show';}
+    else{warn.className='warn';}
+    if(!downOf(p)){return {needDown:true};}
+    if(fill===null||content===null||len===null||turb===null||loft===null||len<=0){
+      return null;
+    }
+    if(turb<500){return {blocked:true};}
+    var cc=cleanCoef(turb);
+    var g=fill*content/100;
+    var g100=g*(100/len);
+    var lc=(unitOf(p)==='cm')?(loft/16):(loft/650);
+    var w=g100*lc*cc;
+    var v=(price!==null&&price>0)?(w/price*100):null;
+    return {g:g,g100:g100,lc:lc,cc:cc,w:w,v:v,down:downOf(p),
+            name:$(p+'-name').value||('衣服 '+(p==='a'?'A':'B'))};
+  }
+  function render(p){
+    var box=$(p+'-result');
+    var r=calc(p);
+    if(r&&r.needDown){box.innerHTML='<div class="empty">先选绒种（白鹅绒 / 灰鹅绒 / 白鸭绒 / 灰鸭绒），再看结果。绒种没对齐，算出来的数没法横向比。</div>';return null;}
+    if(!r){box.innerHTML='<div class="empty">把上面的数字填齐，这里一步步给你算出来。</div>';return null;}
+    if(r.blocked){box.innerHTML='<div class="empty">浊度不合格，这件先淘汰，不参与计算和对比。</div>';return null;}
+    var html='<div><span class="downtag">绒种：'+r.down+'</span></div><div class="bigrow">'
+      +'<div class="big w"><div class="lab">保暖值</div><div class="num">'+fmt(r.w)+'</div><span class="badge">'+wRate(r.w)+'</span></div>'
+      +(r.v!==null
+        ?'<div class="big v"><div class="lab">性价比（每百元买到的保暖）</div><div class="num">'+fmt(r.v,1)+'</div><span class="badge">'+vRate(r.v)+'</span></div>'
+        :'<div class="big v"><div class="lab">性价比</div><div class="num" style="font-size:20px;padding:12px 0">填到手价后显示</div></div>')
+      +'</div>'
+      +'<ul class="steps">'
+      +'<li><span>第一步 真绒量 ＝ 充绒量 × 绒子含量</span><span class="sv">'+fmt(r.g,1)+' 克</span></li>'
+      +'<li><span>第二步 衣长折算（按 100 厘米等效）</span><span class="sv">'+fmt(r.g100,1)+'</span></li>'
+      +'<li><span>第三步 蓬松系数</span><span class="sv">× '+r.lc.toFixed(2)+'</span></li>'
+      +'<li><span>第四步 清洁系数</span><span class="sv">× '+r.cc.toFixed(2)+'</span></li>'
+      +'<li><span>保暖值 ＝ 折算真绒 × 两个系数</span><span class="sv">'+fmt(r.w)+'</span></li>'
+      +(r.v!==null?'<li><span>性价比 ＝ 保暖值 ÷ 到手价 × 100</span><span class="sv">'+fmt(r.v,1)+'</span></li>':'')
+      +'</ul>';
+    box.innerHTML=html;
+    return r;
+  }
+  function renderCompare(ra,rb){
+    var c=$('compare');
+    if(!ra||!rb){c.className='compare';c.innerHTML='';return;}
+    var html='<h2>两件对比</h2>';
+    html+='<div class="crow"><span>绒种</span><b>'+ra.name+'：'+ra.down+' ｜ '+rb.name+'：'+rb.down+'</b></div>';
+    if(ra.down===rb.down){
+      html+='<div class="cnote same">同绒种对比，W 和 V 都可以直接比，结果最准。</div>';
+    }else{
+      html+='<div class="cnote cross">跨绒种对比：W（保暖）可以直比，物理不认物种；但 V（性价比）只供参考——鹅绒贵在绒朵大、更耐久回弹、气味更小，这些公式没算进去；白绒比灰绒贵只是因为浅色面料不透色，保暖没有任何区别。</div>';
+    }
+    html+='<div class="crow"><span>更保暖</span><b>'+(ra.w===rb.w?'两件一样':(ra.w>rb.w?ra.name:rb.name))+'（'+fmt(Math.max(ra.w,rb.w))+' 对 '+fmt(Math.min(ra.w,rb.w))+'）</b></div>';
+    if(ra.v!==null&&rb.v!==null){
+      html+='<div class="crow"><span>更值</span><b>'+(ra.v===rb.v?'两件一样':(ra.v>rb.v?ra.name:rb.name))+'（'+fmt(Math.max(ra.v,rb.v),1)+' 对 '+fmt(Math.min(ra.v,rb.v),1)+'）</b></div>';
+      if((ra.w>rb.w)!==(ra.v>rb.v)){
+        html+='<div class="crow"><span>结论</span><b>一件更暖、一件更值，按你更在乎哪个选</b></div>';
+      }else{
+        html+='<div class="crow"><span>结论</span><b>'+(ra.w>rb.w?ra.name:rb.name)+' 又暖又值，优先选它</b></div>';
+      }
+    }else{
+      html+='<div class="crow"><span>性价比</span><b>两件都填上到手价，才能比谁更值</b></div>';
+    }
+    c.innerHTML=html;c.className='compare show';
+  }
+  function save(){
+    var data={};
+    ['a','b'].forEach(function(p){
+      ids.forEach(function(f){data[p+'-'+f]=$(p+'-'+f).value;});
+      data[p+'-unit']=unitOf(p);
+      data[p+'-down']=downOf(p);
+    });
+    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+  }
+  function load(){
+    var data=null;
+    try{data=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+    if(!data)return;
+    ['a','b'].forEach(function(p){
+      ids.forEach(function(f){if(data[p+'-'+f]!=null)$(p+'-'+f).value=data[p+'-'+f];});
+      if(data[p+'-unit'])setUnit(p,data[p+'-unit']);
+      if(data[p+'-down'])setDown(p,data[p+'-down']);
+    });
+  }
+  function update(){var ra=render('a'),rb=render('b');renderCompare(ra,rb);save();}
+  var all=document.querySelectorAll('input');
+  for(var i=0;i<all.length;i++){
+    all[i].addEventListener('input',update);
+    all[i].addEventListener('change',update);
+  }
+  ['a','b'].forEach(function(p){
+    $(p+'-seg-cm').addEventListener('click',function(){setUnit(p,'cm');update();});
+    $(p+'-seg-fp').addEventListener('click',function(){setUnit(p,'fp');update();});
+    var dbtns=document.querySelectorAll('#'+p+'-downseg button');
+    for(var j=0;j<dbtns.length;j++){
+      (function(btn){
+        btn.addEventListener('click',function(){setDown(p,btn.getAttribute('data-down'));update();});
+      })(dbtns[j]);
+    }
+  });
+  $('demoBtn').addEventListener('click',function(){
+    setDown('a','白鹅绒');
+    $('a-name').value='鹅绒服（示例）';
+    $('a-fill').value='210';$('a-content').value='95';$('a-len').value='70';
+    $('a-loft').value='800';setUnit('a','fp');$('a-turb').value='1000';$('a-price').value='';
+    update();
+    $('a-result').scrollIntoView({behavior:'smooth',block:center});
+  });
+  $('clearBtn').addEventListener('click',function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    ['a','b'].forEach(function(p){ids.forEach(function(f){$(p+'-'+f).value='';});setUnit(p,'fp');setDown(p,'');});
+    update();
+  });
+  var wxParts=['wj','zf','k11','05'];
+  function wxOpen(){
+    $('wxNum').textContent=wxParts.join('');
+    $('wxOverlay').className='wx-overlay show';
+  }
+  function wxClose(){
+    $('wxOverlay').className='wx-overlay';
+  }
+  function wxCopied(){
+    $('wxCopyBtn').textContent='已复制 ✓';
+    $('wxTip').textContent='已复制，去微信粘贴搜索就能加我';
+  }
+  function wxCopyFail(){
+    $('wxTip').textContent='复制没成功，长按上面号码手动复制';
+  }
+  $('wxOpenBtn').addEventListener('click',wxOpen);
+  $('wxCloseBtn').addEventListener('click',wxClose);
+  $('wxOverlay').addEventListener('click',function(e){if(e.target===$('wxOverlay'))wxClose();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')wxClose();});
+  $('wxCopyBtn').addEventListener('click',function(){
+    var id=wxParts.join('');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(id).then(wxCopied,wxCopyFail);
+    }else{
+      var ta=document.createElement('textarea');
+      ta.value=id;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      var ok=false;
+      try{ok=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);
+      if(ok)wxCopied();else wxCopyFail();
+    }
+  });
+  load();paintSeg('a');paintSeg('b');paintDown('a');paintDown('b');update();
+})();
+</script>
+</body>
+</html>
