@@ -339,7 +339,8 @@ th{background:#FBF8F2}
       +'<li><span>第四步 清洁系数</span><span class="sv">× '+r.cc.toFixed(2)+'</span></li>'
       +'<li><span>保暖值 ＝ 折算真绒 × 两个系数</span><span class="sv">'+fmt(r.w)+'</span></li>'
       +(r.v!==null?'<li><span>性价比 ＝ 保暖值 ÷ 到手价 × 100</span><span class="sv">'+fmt(r.v,1)+'</span></li>':'')
-      +'</ul>';
+      +'</ul>'
+      +'<div style="margin-top:12px"><a class="btn ghost-blue" href="../temperature/?w='+Math.round(r.w)+'" style="text-decoration:none">🌡 这件能穿到零下几度？换算适合温度 →</a></div>';
     box.innerHTML=html;
     return r;
   }

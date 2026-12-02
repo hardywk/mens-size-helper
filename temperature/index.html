@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23265C8F'/%3E%3Cpath d='M24 11l8 5 8-5 10 8 4 14-8 3v18H18V36l-8-3 4-14z' fill='%23FFFFFF'/%3E%3Cpath d='M18 30h28M18 42h28M32 16v38' stroke='%23265C8F' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23265C8F'/%3E%3Cpath d='M24 11l8 5 8-5 10 8 4 14-8 3v18H18V36l-8-3 4-14z' fill='%23FFFFFF'/%3E%3Cpath d='M18 30h28M18 42h28M32 16v38' stroke='%23265C8F' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<title>温酒盏宝藏小工具之羽绒服适合温度换算</title>
+<meta name="description" content="这件羽绒服到底能穿到零下几度？填保暖值，换算出适合温度区间，不靠商家一张嘴。">
+<meta name="theme-color" content="#265C8F">
+<meta property="og:title" content="温酒盏宝藏小工具之羽绒服适合温度换算">
+<meta property="og:description" content="这件羽绒服到底能穿到零下几度？填保暖值，换算出适合温度区间，不靠商家一张嘴。">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#F7F4EE; --card:#FFFFFF; --ink:#23201B; --muted:#6E675C; --line:#E7DFD3;
+  --orange:#D65C2A; --orange-soft:#FDF0E9; --blue:#265C8F; --blue-soft:#EBF1F7;
+  --red:#B42318; --red-soft:#FDF0EF; --green:#2E7D4F; --green-soft:#EBF5EF;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.3;margin:6px 0 8px;font-weight:800;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+.formula-strip{background:var(--ink);color:#F7F4EE;border-radius:var(--radius);padding:16px 18px;margin:16px 0}
+.formula-strip .f{font-size:16px;font-weight:700;line-height:1.7}
+.formula-strip .n{font-size:13px;color:#CFC8BA;margin-top:6px}
+.wx-entry{margin:14px 0 4px;text-align:center}
+.wx-btn{appearance:none;background:var(--orange-soft);border:2px solid var(--orange);color:var(--ink);border-radius:999px;padding:12px 20px;min-height:48px;font-size:16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;max-width:100%}
+.wx-btn:active{transform:scale(.98)}
+.wx-overlay{display:none;position:fixed;inset:0;background:rgba(35,32,27,.55);z-index:50;align-items:center;justify-content:center;padding:20px}
+.wx-overlay.show{display:flex}
+.wx-modal{position:relative;background:var(--card);border-radius:20px;max-width:380px;width:100%;padding:26px 22px 22px;text-align:center;box-shadow:0 12px 40px rgba(35,32,27,.25)}
+.wx-modal h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.wx-modal .wx-sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+.wx-close{position:absolute;top:10px;right:10px;width:36px;height:36px;border:none;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;border-radius:999px}
+.wx-id{border:2px dashed #C9BFA9;border-radius:14px;padding:14px 10px;font-size:32px;font-weight:900;letter-spacing:1px;color:var(--orange);word-break:break-all;-webkit-user-select:text;user-select:text}
+.wx-copy{appearance:none;width:100%;margin-top:16px;background:var(--orange);border:none;color:#fff;border-radius:999px;min-height:48px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.wx-copy:active{transform:scale(.98)}
+.wx-tip{min-height:22px;margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 18px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost-orange{color:var(--orange);border-color:#EBC4AE;background:var(--orange-soft)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin-top:16px;box-shadow:0 2px 10px rgba(60,45,20,.05)}
+.card h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.tag.orange{background:var(--orange-soft);color:var(--orange)}
+.card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.field .inwrap{display:flex;align-items:center;gap:6px}
+.field input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:17px;background:#FFFEFB;color:var(--ink);outline:none}
+.field input:focus{border-color:var(--blue)}
+.unit{font-size:14px;color:var(--muted);white-space:nowrap}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;min-height:46px}
+.seg button{flex:1;border:none;font-size:15px;font-weight:600;cursor:pointer;background:#FFFEFB;color:var(--muted);padding:10px 4px;text-align:center;min-height:46px;font-family:inherit}
+.seg button.on{background:var(--blue);color:#fff}
+.modeseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.modeseg button{appearance:none;border:1.5px solid var(--line);border-radius:12px;background:#FFFEFB;color:var(--muted);font-size:15px;font-weight:700;min-height:48px;padding:10px 6px;cursor:pointer;font-family:inherit;text-align:center}
+.modeseg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.optseg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:560px){.optseg{grid-template-columns:1fr}}
+.optseg button{appearance:none;border:1.5px solid var(--line);border-radius:12px;background:#FFFEFB;color:var(--muted);font-size:14.5px;font-weight:700;min-height:52px;padding:8px 6px;cursor:pointer;font-family:inherit;text-align:center;line-height:1.35}
+.optseg button small{display:block;font-weight:400;font-size:12px;color:inherit;opacity:.75}
+.optseg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.checks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:560px){.checks{grid-template-columns:1fr}}
+.checks button{appearance:none;border:1.5px dashed var(--line);border-radius:12px;background:#FFFEFB;color:var(--muted);font-size:14.5px;font-weight:700;min-height:48px;padding:8px 6px;cursor:pointer;font-family:inherit;text-align:center}
+.checks button.on{background:var(--red-soft);border:1.5px solid #F0C4C0;color:var(--red)}
+.result{margin-top:16px;border-top:1.5px dashed var(--line);padding-top:14px}
+.temprow{background:linear-gradient(135deg,#EBF1F7,#FDF0E9);border-radius:14px;padding:18px 16px;text-align:center}
+.temprow .lab{font-size:13px;color:var(--muted);font-weight:600}
+.temprow .num{font-size:40px;font-weight:800;line-height:1.15;color:var(--blue)}
+.temprow .num b{color:var(--orange)}
+.badge{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--card);color:var(--ink)}
+.scalebar{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#7FB2D9,#BFD9EA,#F3D9B8,#E8A87C,#D65C2A);margin:18px 4px 4px}
+.scalezone{position:absolute;top:-4px;height:22px;border:2.5px solid var(--ink);border-radius:8px;background:rgba(255,255,255,.35)}
+.scalelabels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:2px 2px 0}
+.steps{list-style:none;margin:14px 0 0;padding:0;font-size:14.5px}
+.steps li{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid #F1EBDF}
+.steps li:last-child{border-bottom:none}
+.steps .sv{font-weight:700;white-space:nowrap}
+.warn{display:none;background:var(--red-soft);border:1.5px solid #F0C4C0;color:var(--red);border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;margin-top:14px}
+.warn.show{display:block}
+.note{background:#FBF8F2;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.65;margin-top:12px}
+.empty{color:var(--muted);font-size:14px;background:#FBF8F2;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+details.card summary{cursor:pointer;font-size:17px;font-weight:700;min-height:44px;display:flex;align-items:center}
+details .body{margin-top:10px;font-size:14.5px;color:#3D382F}
+details .body p{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:#FBF8F2}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+.save-note{font-size:13px;color:var(--muted);margin-top:8px}
+.tip{font-size:12.5px;color:var(--muted);margin:5px 0 0;line-height:1.5}
+.guide h3{font-size:15.5px;margin:16px 0 4px;color:var(--blue)}
+.guide h3:first-child{margin-top:4px}
+.guide p{margin:4px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>温酒盏宝藏小工具之<br>羽绒服适合温度换算</h1>
+  <p class="sub">商家说「能穿到零下 30 度」，你信吗？把保暖值换算成适合温度区间，自己心里有数。</p>
+
+  <div class="wx-entry">
+    <button class="wx-btn" id="wxOpenBtn" type="button">👉 点我，领取更多免费宝藏男士小工具</button>
+  </div>
+
+  <div class="wx-overlay" id="wxOverlay">
+    <div class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+      <button class="wx-close" id="wxCloseBtn" type="button" aria-label="关闭">×</button>
+      <h3 id="wxTitle">免费宝藏男士小工具</h3>
+      <p class="wx-sub">加个微信，新工具做好了第一时间发你</p>
+      <div class="wx-id" id="wxNum"></div>
+      <button class="wx-copy" id="wxCopyBtn" type="button">复制微信号</button>
+      <p class="wx-tip" id="wxTip"></p>
+    </div>
+  </div>
+
+  <div class="formula-strip">
+    <div class="f">保暖值 → 适合温度区间（参考）</div>
+    <div class="n">先说清：羽绒服没有统一的温度评级标准（睡袋有，羽绒服没有）。所以这里只给参考区间，不给「零下 12.5 度」这种假精确的数。区间按你选的内搭和场景修正，假设条件都写在结果旁边。</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn primary" id="demoBtn" type="button">填入示例</button>
+    <a class="btn ghost-orange" href="../down-jacket/">还没算保暖值？去性价比计算器 →</a>
+    <button class="btn" id="clearBtn" type="button">清除已填数据</button>
+  </div>
+  <p class="save-note">你填的数字只存在这台设备的浏览器里，不上传；点上面按钮可以一键清除。</p>
+
+  <section class="card">
+    <h2>第一步 这件的保暖值 <span class="tag">两种填法</span></h2>
+    <p class="hint">在性价比计算器里算过的话，直接填保暖值最快；没算过，就填五个数，这里顺手帮你算出来。</p>
+    <div class="modeseg" id="modeseg">
+      <button type="button" data-mode="w" class="on">直接填保暖值</button>
+      <button type="button" data-mode="five">填五个数算</button>
+    </div>
+    <div id="modeW">
+      <div class="field"><label>保暖值（性价比计算器算出来的那个数）</label><div class="inwrap"><input type="number" inputmode="decimal" id="w-direct" placeholder="比如：351"><span class="unit">分</span></div>
+      <p class="tip">从计算器点过来的会自动带进来。保暖值 ＝ 充绒量 × 绒子含量 × 衣长系数 × 蓬松系数 × 清洁系数。</p></div>
+    </div>
+    <div id="modeFive" style="display:none">
+      <div class="grid">
+        <div class="field"><label>充绒量</label><div class="inwrap"><input type="number" inputmode="decimal" id="f-fill" placeholder="210"><span class="unit">克</span></div><p class="tip">水洗标上找，注意看是哪个码的数。</p></div>
+        <div class="field"><label>绒子含量</label><div class="inwrap"><input type="number" inputmode="decimal" id="f-content" placeholder="95"><span class="unit">%</span></div><p class="tip">水洗标上找。85% 算不错，90% 往上是好绒档。</p></div>
+        <div class="field"><label>衣长</label><div class="inwrap"><input type="number" inputmode="decimal" id="f-len" placeholder="70"><span class="unit">厘米</span></div><p class="tip">尺码表上找，或量后中长。</p></div>
+        <div class="field"><label>浊度（清洁度）</label><div class="inwrap"><input type="number" inputmode="decimal" id="f-turb" placeholder="1000"><span class="unit">毫米</span></div><p class="tip">检测报告上找。500 才合格，1000 算干净。</p></div>
+        <div class="field full"><label>蓬松度数值</label><div class="inwrap"><input type="number" inputmode="decimal" id="f-loft" placeholder="800"></div><p class="tip">检测报告或详情页上找。标厘米和标蓬是两套单位，别混。</p></div>
+        <div class="field full"><label>蓬松度单位（二选一）</label>
+          <div class="seg" id="f-seg">
+            <button type="button" id="f-seg-cm">厘米（国标）</button>
+            <button type="button" id="f-seg-fp" class="on">蓬（美标）</button>
+          </div>
+        </div>
+      </div>
+      <div class="warn" id="f-warn">浊度不到 500 毫米，没到国家标准合格线，绒洗得不干净：容易有味、结团，保暖掉得快。这件不建议买，不用再算了。</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>第二步 你打算怎么穿 <span class="tag orange">决定区间</span></h2>
+    <p class="hint">同一件衣服，里面穿什么、在外面待多久，适合温度能差出十来度。这一步就是把这些算进去。</p>
+    <div class="grid">
+      <div class="field full"><label>内搭（羽绒服里面穿什么）</label>
+        <div class="optseg" id="layerSeg">
+          <button type="button" data-layer="thin">单件打底<small>长袖 T / 衬衫</small></button>
+          <button type="button" data-layer="mid" class="on">毛衣<small>正常冬装内搭</small></button>
+          <button type="button" data-layer="thick">抓绒 + 毛衣<small>叠穿保暖内搭</small></button>
+        </div>
+      </div>
+      <div class="field full"><label>场景（穿出去干什么）</label>
+        <div class="optseg" id="sceneSeg">
+          <button type="button" data-scene="commute" class="on">通勤走路<small>走动为主，轻度活动</small></button>
+          <button type="button" data-scene="stand">户外久站<small>等车 / 排队 / 看娃，基本不动</small></button>
+          <button type="button" data-scene="sport">运动出汗<small>爬山 / 骑行，身体自己发热</small></button>
+        </div>
+      </div>
+      <div class="field full"><label>额外情况（有就点上，每项把区间往暖了挪 3 度）</label>
+        <div class="checks" id="modChecks">
+          <button type="button" data-mod="wind">有风（4 级以上）</button>
+          <button type="button" data-mod="wet">潮湿（雨雪 / 回南天）</button>
+          <button type="button" data-mod="cold">怕冷体质</button>
+        </div>
+        <p class="tip">风会吹透空气层、湿气会压垮蓬松、怕冷的人体感本来就低一档——这三样都是实打实偷保暖的。</p>
+      </div>
+    </div>
+    <div class="result" id="result"></div>
+  </section>
+
+  <details class="card guide">
+    <summary>为什么只给区间，不给一个准数（点开看）</summary>
+    <div class="body">
+      <h3>羽绒服没有温度国标，这是实话</h3>
+      <p>睡袋有 EN/ISO 温标，测出来多少度就是多少度；羽绒服到今天也没有统一的温度评级标准。商家详情页上写的「适合 -30°C」，大多是拿最好看的穿法、最好的内搭、最理想的状态标的，没有统一口径，谁也没法验。所以这个工具只给参考区间，并把假设条件摆在明面上：什么内搭、什么场景、有没有风。条件变了，区间就跟着变——这才是诚实的算法。</p>
+      <h3>区间怎么读</h3>
+      <p>区间是「穿着舒适」的范围：高于上限，穿着会热、出汗；低于下限，穿着会冷。下限才是大家最关心的「能穿到零下几度」。拿不准自己算不算怕冷，就按下限再留 3 度的余量。</p>
+      <h3>内搭和场景为什么影响这么大</h3>
+      <p>羽绒服本身不发热，它只是把身体散出来的热锁在静止空气层里。里面多穿一件抓绒，等于多一层锁热的帮手；人在走动时自己产热，静止久站时产热骤降，同一件衣服的体感能差出 5 度以上。运动出汗又是另一回事：出汗打湿绒，蓬松塌了反而更冷，所以运动场景区间往冷里挪了，但真去爬山还得看透气和排汗，别只看这个数。</p>
+      <h3>刻度是怎么定的</h3>
+      <p>以公开户外指南的蓬松度—温度对照带为参考锚点（450–550 蓬轻量档约 +4°C 到 -6°C；550–650 蓬中量档约 -6°C 到 -18°C；700 蓬以上偏户外/登山档），再换算到保暖值刻度上。各家指南口径不完全一致，所以标的是参考区间，不是标准答案。后续会拿真实衣服的实测反馈继续校准。</p>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>换算口径（点开看）</summary>
+    <div class="body">
+      <p><b>基准区间（毛衣内搭、通勤走路、无风干燥、一般体感）：</b></p>
+      <table>
+        <tr><th>保暖值</th><th>档位</th><th>适合温度区间</th></tr>
+        <tr><td>不到 100</td><td>轻薄款</td><td>+10°C ～ +2°C</td></tr>
+        <tr><td>100 ～ 150</td><td>轻量保暖</td><td>+5°C ～ -3°C</td></tr>
+        <tr><td>150 ～ 220</td><td>日常保暖</td><td>0°C ～ -8°C</td></tr>
+        <tr><td>220 ～ 300</td><td>很保暖</td><td>-5°C ～ -15°C</td></tr>
+        <tr><td>300 ～ 400</td><td>高保暖</td><td>-10°C ～ -22°C</td></tr>
+        <tr><td>400 以上</td><td>极寒档</td><td>-18°C ～ -30°C</td></tr>
+      </table>
+      <p><b>修正规则（区间整体平移）：</b>内搭单件打底 +4 度、抓绒叠穿 -3 度；户外久站 +5 度、运动出汗 -6 度；有风、潮湿、怕冷体质，每项 +3 度。正数是往暖了挪（更不耐冷），负数是往冷了挪（更耐冷）。</p>
+      <p><b>保暖值怎么来：</b>保暖值 ＝ 充绒量 × 绒子含量 ×（100 ÷ 衣长）× 蓬松系数 × 清洁系数，和性价比计算器同一套公式。没算过的，去计算器填五个数就有。</p>
+    </div>
+  </details>
+
+  <p class="foot">提醒：区间是参考，不是承诺。面料防不防风、拉链门襟漏不漏风、版型贴不贴身，都会让同一件衣服的实际体感上下浮动。真到了下限附近，多带一件内搭永远没错。</p>
+</main>
+
+<script>
+(function(){
+  var KEY='down-jacket-temp-v1';
+  function $(id){return document.getElementById(id);}
+  function num(v){var n=parseFloat(v);return isNaN(n)?null:n;}
+  function fmtT(n){return (n>0?'+':'')+n+'°C';}
+  var state={mode:'w',unit:'fp',layer:'mid',scene:'commute',mods:{wind:false,wet:false,cold:false}};
+  var BANDS=[
+    {max:100,lo:2,hi:10,label:'轻薄款'},
+    {max:150,lo:-3,hi:5,label:'轻量保暖'},
+    {max:220,lo:-8,hi:0,label:'日常保暖'},
+    {max:300,lo:-15,hi:-5,label:'很保暖'},
+    {max:400,lo:-22,hi:-10,label:'高保暖'},
+    {max:Infinity,lo:-30,hi:-18,label:'极寒档'}
+  ];
+  function bandOf(w){for(var i=0;i<BANDS.length;i++){if(w<BANDS[i].max)return BANDS[i];}return BANDS[BANDS.length-1];}
+  function cleanCoef(t){if(t>=1000)return 1.00;if(t>=700)return 0.97;if(t>=500)return 0.94;return null;}
+  function calcW(){
+    if(state.mode==='w'){return num($('w-direct').value);}
+    var fill=num($('f-fill').value),content=num($('f-content').value),len=num($('f-len').value),
+        turb=num($('f-turb').value),loft=num($('f-loft').value);
+    var warn=$('f-warn');
+    if(turb!==null&&turb<500){warn.className='warn show';}else{warn.className='warn';}
+    if(fill===null||content===null||len===null||turb===null||loft===null||len<=0)return null;
+    if(turb<500)return 'blocked';
+    var lc=(state.unit==='cm')?(loft/16):(loft/650);
+    return fill*content/100*(100/len)*lc*cleanCoef(turb);
+  }
+  function shifts(){
+    var s=0,lines=[];
+    if(state.layer==='thin'){s+=4;lines.push(['内搭单件打底', '+4 度']);}
+    if(state.layer==='thick'){s-=3;lines.push(['抓绒叠穿内搭', '-3 度']);}
+    if(state.scene==='stand'){s+=5;lines.push(['户外久站（基本不动）', '+5 度']);}
+    if(state.scene==='sport'){s-=6;lines.push(['运动出汗（身体产热）', '-6 度']);}
+    if(state.mods.wind){s+=3;lines.push(['有风', '+3 度']);}
+    if(state.mods.wet){s+=3;lines.push(['潮湿', '+3 度']);}
+    if(state.mods.cold){s+=3;lines.push(['怕冷体质', '+3 度']);}
+    return {s:s,lines:lines};
+  }
+  var LAYER_TXT={thin:'单件打底',mid:'毛衣',thick:'抓绒 + 毛衣'};
+  var SCENE_TXT={commute:'通勤走路',stand:'户外久站',sport:'运动出汗'};
+  function render(){
+    var box=$('result');
+    var w=calcW();
+    if(w==='blocked'){box.innerHTML='<div class="empty">浊度不合格，这件先淘汰，不换算温度了。</div>';save();return;}
+    if(w===null||w<=0){box.innerHTML='<div class="empty">先把保暖值填上（或填齐五个数），再选好内搭和场景，这里就给你换算出适合温度区间。</div>';save();return;}
+    var b=bandOf(w), sh=shifts();
+    var lo=b.lo+sh.s, hi=b.hi+sh.s;
+    var html='<div class="temprow"><div class="lab">适合温度区间（参考）</div>'
+      +'<div class="num">'+fmtT(lo)+' ～ <b>'+fmtT(hi)+'</b></div>'
+      +'<span class="badge">'+b.label+' · 保暖值 '+Math.round(w)+'</span></div>'
+      +'<div class="scalebar"><div class="scalezone" style="left:'+pct(hi)+'%;width:'+Math.max(pct(lo)-pct(hi),3)+'%"></div></div>'
+      +'<div class="scalelabels"><span>+15°C</span><span>0°C</span><span>-15°C</span><span>-35°C</span></div>'
+      +'<ul class="steps">'
+      +'<li><span>基准区间（毛衣 + 通勤）</span><span class="sv">'+fmtT(b.lo)+' ～ '+fmtT(b.hi)+'</span></li>';
+    sh.lines.forEach(function(l){html+='<li><span>'+l[0]+'</span><span class="sv">'+l[1]+'</span></li>';});
+    if(sh.s!==0){html+='<li><span>修正后区间</span><span class="sv">'+fmtT(lo)+' ～ '+fmtT(hi)+'</span></li>';}
+    html+='</ul>'
+      +'<div class="note">读法：低于 <b>'+fmtT(lo)+'</b> 会冷，高于 <b>'+fmtT(hi)+'</b> 会热。当前口径：内搭'+LAYER_TXT[state.layer]+'、'+SCENE_TXT[state.scene]
+      +(state.mods.wind||state.mods.wet||state.mods.cold?'，已计入所选的额外情况':'，无风、干燥、一般体感')
+      +'。羽绒服没有统一温度标准，这是参考区间，不是商家那种拍脑袋的单点数。</div>';
+    if(state.scene==='sport'){html+='<div class="note">运动场景提醒：出汗会打湿绒、压垮蓬松，长时间运动别只看保暖，还要看透气排汗，必要时选中等保暖 + 勤穿脱。</div>';}
+    box.innerHTML=html;
+    save();
+  }
+  function pct(t){var p=(15-t)/50*100;if(p<0)p=0;if(p>100)p=100;return p;}
+  function paintSeg(){
+    $('f-seg-cm').className=(state.unit==='cm'?'on':'');
+    $('f-seg-fp').className=(state.unit==='fp'?'on':'');
+  }
+  function paintMode(){
+    var btns=document.querySelectorAll('#modeseg button');
+    for(var i=0;i<btns.length;i++){btns[i].className=(btns[i].getAttribute('data-mode')===state.mode?'on':'');}
+    $('modeW').style.display=(state.mode==='w'?'':'none');
+    $('modeFive').style.display=(state.mode==='five'?'':'none');
+  }
+  function paintOpts(){
+    var lb=document.querySelectorAll('#layerSeg button');
+    for(var i=0;i<lb.length;i++){lb[i].className=(lb[i].getAttribute('data-layer')===state.layer?'on':'');}
+    var sb=document.querySelectorAll('#sceneSeg button');
+    for(var j=0;j<sb.length;j++){sb[j].className=(sb[j].getAttribute('data-scene')===state.scene?'on':'');}
+    var mb=document.querySelectorAll('#modChecks button');
+    for(var k=0;k<mb.length;k++){mb[k].className=(state.mods[mb[k].getAttribute('data-mod')]?'on':'');}
+  }
+  function save(){
+    var data={mode:state.mode,unit:state.unit,layer:state.layer,scene:state.scene,mods:state.mods,
+      w:$('w-direct').value,fill:$('f-fill').value,content:$('f-content').value,len:$('f-len').value,turb:$('f-turb').value,loft:$('f-loft').value};
+    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+  }
+  function load(){
+    var data=null;
+    try{data=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+    if(!data)return;
+    if(data.mode)state.mode=data.mode;
+    if(data.unit)state.unit=data.unit;
+    if(data.layer)state.layer=data.layer;
+    if(data.scene)state.scene=data.scene;
+    if(data.mods)state.mods=data.mods;
+    if(data.w!=null)$('w-direct').value=data.w;
+    if(data.fill!=null)$('f-fill').value=data.fill;
+    if(data.content!=null)$('f-content').value=data.content;
+    if(data.len!=null)$('f-len').value=data.len;
+    if(data.turb!=null)$('f-turb').value=data.turb;
+    if(data.loft!=null)$('f-loft').value=data.loft;
+  }
+  var all=document.querySelectorAll('input');
+  for(var i=0;i<all.length;i++){all[i].addEventListener('input',render);all[i].addEventListener('change',render);}
+  var mbtns=document.querySelectorAll('#modeseg button');
+  for(var m=0;m<mbtns.length;m++){(function(btn){btn.addEventListener('click',function(){state.mode=btn.getAttribute('data-mode');paintMode();render();});})(mbtns[m]);}
+  $('f-seg-cm').addEventListener('click',function(){state.unit='cm';paintSeg();render();});
+  $('f-seg-fp').addEventListener('click',function(){state.unit='fp';paintSeg();render();});
+  var lb2=document.querySelectorAll('#layerSeg button');
+  for(var a=0;a<lb2.length;a++){(function(btn){btn.addEventListener('click',function(){state.layer=btn.getAttribute('data-layer');paintOpts();render();});})(lb2[a]);}
+  var sb2=document.querySelectorAll('#sceneSeg button');
+  for(var c=0;c<sb2.length;c++){(function(btn){btn.addEventListener('click',function(){state.scene=btn.getAttribute('data-scene');paintOpts();render();});})(sb2[c]);}
+  var mb2=document.querySelectorAll('#modChecks button');
+  for(var d=0;d<mb2.length;d++){(function(btn){btn.addEventListener('click',function(){var k=btn.getAttribute('data-mod');state.mods[k]=!state.mods[k];paintOpts();render();});})(mb2[d]);}
+  $('demoBtn').addEventListener('click',function(){
+    state.mode='w';paintMode();
+    $('w-direct').value='351';
+    render();
+    $('result').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('clearBtn').addEventListener('click',function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    $('w-direct').value='';$('f-fill').value='';$('f-content').value='';$('f-len').value='';$('f-turb').value='';$('f-loft').value='';
+    render();
+  });
+  var wxParts=['wj','zf','k11','05'];
+  function wxOpen(){$('wxNum').textContent=wxParts.join('');$('wxOverlay').className='wx-overlay show';}
+  function wxClose(){$('wxOverlay').className='wx-overlay';}
+  function wxCopied(){$('wxCopyBtn').textContent='已复制 ✓';$('wxTip').textContent='已复制，去微信粘贴搜索就能加我';}
+  function wxCopyFail(){$('wxTip').textContent='复制没成功，长按上面号码手动复制';}
+  $('wxOpenBtn').addEventListener('click',wxOpen);
+  $('wxCloseBtn').addEventListener('click',wxClose);
+  $('wxOverlay').addEventListener('click',function(e){if(e.target===$('wxOverlay'))wxClose();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')wxClose();});
+  $('wxCopyBtn').addEventListener('click',function(){
+    var id=wxParts.join('');
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(id).then(wxCopied,wxCopyFail);
+    }else{
+      var ta=document.createElement('textarea');
+      ta.value=id;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      var ok=false;
+      try{ok=document.execCommand('copy');}catch(e){}
+      document.body.removeChild(ta);
+      if(ok)wxCopied();else wxCopyFail();
+    }
+  });
+  load();
+  var q=new URLSearchParams(location.search).get('w');
+  if(q&&num(q)!==null){state.mode='w';$('w-direct').value=q;}
+  paintMode();paintSeg();paintOpts();render();
+})();
+</script>
+</body>
+</html>
