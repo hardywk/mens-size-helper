@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="description" content="填几个围度数据，算出你该买几码、穿上什么效果——男装选码不用再猜。"/>
+<meta name="theme-color" content="#17455e" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#10181e" media="(prefers-color-scheme: dark)"/>
+<meta property="og:title" content="温酒盏宝藏小工具之男士选码助手"/>
+<meta property="og:description" content="填几个围度数据，算出你该买几码、穿上什么效果——男装选码不用再猜。"/>
+<meta property="og:type" content="website"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e86a2c'/%3E%3Crect x='8' y='26' width='48' height='14' rx='2' fill='%23ffffff'/%3E%3Cpath d='M16 26v6M24 26v8M32 26v6M40 26v8M48 26v6' stroke='%23e86a2c' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e86a2c'/%3E%3Crect x='8' y='26' width='48' height='14' rx='2' fill='%23ffffff'/%3E%3Cpath d='M16 26v6M24 26v8M32 26v6M40 26v8M48 26v6' stroke='%23e86a2c' stroke-width='2'/%3E%3C/svg%3E">
+<title>温酒盏宝藏小工具之男士选码助手</title>
+<style>
+:root{
+  --bg:#f2f4f5; --surface:#ffffff; --surface2:#eef2f3; --ink:#16222b; --muted:#5b6b76; --line:#dbe3e6;
+  --accent:#17455e; --accent2:#e86a2c; --accent-soft:#e6eef2; --good:#1a7a4a; --good-bg:#e6f4ec; --warn:#b42318; --warn-bg:#fef0ee; --mid:#8a6d00; --mid-bg:#fff6d6;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10181e; --surface:#1a262f; --surface2:#22323e; --ink:#eef4f6; --muted:#9db0bb; --line:#2e424f; --accent:#7fc4e6; --accent-soft:#1e3544; --good-bg:#17382a; --warn-bg:#3d1f1c; --mid-bg:#3a3319; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+a{color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+header{padding:28px 0 8px}
+header h1{font-size:32px;line-height:1.15;margin:0;letter-spacing:-.02em}
+header h1 span{color:var(--accent2)}
+.subtitle{font-size:17px;color:var(--muted);margin:10px 0 0;max-width:560px}
+.subtitle strong{color:var(--ink)}
+/* steps */
+.steps{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;display:flex;gap:8px}
+.step-pill{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.step-pill b{width:26px;height:26px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.step-pill.active{color:var(--ink);border-color:var(--accent)}
+.step-pill.active b{background:var(--accent);color:#fff}
+.step-pill.done b{background:var(--good);color:#fff}
+@media(max-width:560px){.steps{gap:6px}.step-pill{padding:7px 8px;font-size:11px;gap:5px;justify-content:center;text-align:center}.step-pill b{width:22px;height:22px;font-size:11px}.step-pill span{display:inline;line-height:1.2}}
+section{margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-head .num{font-size:28px;font-weight:800;color:var(--accent2);line-height:1}
+.sec-head h2{font-size:21px;margin:0}
+.sec-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+/* type cards */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.type-grid{grid-template-columns:1fr}}
+.type-card{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;width:100%;font:inherit;color:inherit;min-height:44px}
+.type-card.selected{border-color:var(--accent);background:var(--accent-soft)}
+.type-card h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.type-card h3 .tag{font-size:11px;background:var(--accent);color:#fff;padding:2px 8px;border-radius:999px;font-weight:700}
+.type-card .how{font-size:14px;color:var(--ink);margin:0}
+.type-card .core{font-size:13px;color:var(--muted);margin:8px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+.type-card.auto{border-style:dashed;grid-column:1/-1}
+/* form */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.field-grid{grid-template-columns:1fr}}
+.field label{font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.field label .req{color:var(--accent2);font-size:12px}
+.field .tip{font-size:13px;color:var(--muted);margin:3px 0 6px}
+.input-row{display:flex;align-items:center;gap:8px}
+.input-row input{flex:1}
+input[type=number],input[type=text],input[type=url],select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:17px;background:var(--surface);color:var(--ink);min-height:48px}
+input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+.unit{font-weight:700;color:var(--muted)}
+.convert{font-size:13px;color:var(--accent);font-weight:600;min-height:20px}
+/* calibration */
+.cal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.btn{border:none;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;min-height:48px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-orange{background:var(--accent2);color:#fff;font-size:17px;padding:14px 28px;width:100%}
+.btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn-sm{padding:8px 14px;min-height:40px;font-size:13px}
+.cal-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--surface2)}
+.cal-item h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
+.cal-item h4 button{background:none;border:none;color:var(--warn);font-weight:700;cursor:pointer;min-height:36px}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:600px){.mini-grid{grid-template-columns:1fr 1fr}}
+.mini-grid label{font-size:12px;color:var(--muted);font-weight:600}
+.mini-grid input{padding:9px;font-size:15px;min-height:42px;margin-top:2px}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 16px;cursor:pointer;font-size:14px;font-weight:600;min-height:44px}
+.chip.selected{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{font-size:13px;color:var(--muted);background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:10px}
+/* garment */
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:16px;font-weight:800;cursor:pointer;min-height:52px;color:var(--ink)}
+.tab.selected{border-color:var(--accent);background:var(--accent-soft)}
+.garment-grid{display:flex;flex-wrap:wrap;gap:8px}
+.fit-row{margin-top:16px}
+.fit-row .lbl{font-weight:700;margin-bottom:8px}
+.length-row{margin-top:12px;display:none}
+/* result */
+#result{display:none;margin-top:22px}
+.result-hero{background:var(--accent);color:#fff;border-radius:var(--radius);padding:22px;text-align:center}
+@media(prefers-color-scheme:dark){.result-hero{background:#1e4a63}}
+.result-hero .small{font-size:13px;opacity:.85}
+.result-hero .big{font-size:44px;font-weight:900;line-height:1.1;margin:6px 0}
+.result-hero .big2{font-size:16px;opacity:.95}
+.cal-banner{background:var(--good-bg);color:var(--good);font-weight:700;text-align:center;padding:10px;border-radius:10px;margin-top:12px;font-size:14px}
+.part-list{margin-top:14px;display:grid;gap:10px}
+.part{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.part.warn{border-color:var(--warn);background:var(--warn-bg)}
+.part .pname{font-weight:800;min-width:52px}
+.part .ptag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--good-bg);color:var(--good);margin-bottom:2px}
+.part.warn .ptag{background:var(--warn);color:#fff}
+.part.mid .ptag{background:var(--mid-bg);color:var(--mid)}
+.part p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.part p .basis{color:var(--accent);font-weight:600}
+.summary-box{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.summary-box h3{margin:0 0 6px;font-size:16px}
+.type-remind{border-left:4px solid var(--accent2);background:var(--surface);padding:14px 16px;border-radius:0 12px 12px 0;margin-top:12px}
+.type-remind h3{margin:0 0 4px;font-size:15px}
+.disclaimer{font-size:13px;color:var(--muted);margin-top:14px;text-align:center}
+.err{display:none;background:var(--warn-bg);color:var(--warn);font-weight:700;padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+footer{margin-top:36px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+.privacy{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+details{margin-top:10px} summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px}
+table.size-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.size-table th,table.size-table td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.size-table th{background:var(--surface2)}
+.scroll-x{overflow-x:auto}
+.range-box,.fig-box{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.range-box h3,.fig-box h3{margin:0 0 4px;font-size:16px}
+.range-intro,.fig-note{font-size:13px;color:var(--muted);margin:0 0 10px}
+.range-row{border-top:1px dashed var(--line);padding:10px 0;font-size:14px}
+.range-row:first-of-type{border-top:none}
+.range-row .rname{font-weight:800}
+.range-row .rnums{margin:2px 0}
+.range-row .rnums b{color:var(--accent)}
+.range-row .rcons{font-size:13px;color:var(--muted)}
+.range-row .cal-tag{font-size:12px;font-weight:700;color:var(--good);background:var(--good-bg);padding:1px 7px;border-radius:999px}
+.neighbor{margin-top:10px;background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.fig-wrap{display:flex;justify-content:center}
+.fig-wrap svg{max-width:340px;width:100%;height:auto}
+.fitness-remind{border-left-color:var(--good);background:var(--good-bg)}
+.opt{color:var(--muted);font-size:12px;font-weight:600}
+/* mode toggle + custom size chart */
+.mode-row{display:flex;gap:8px;margin-bottom:14px}
+.mode-btn{flex:1;padding:12px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:15px;font-weight:800;cursor:pointer;min-height:52px;color:var(--ink)}
+.mode-btn.selected{border-color:var(--accent2);background:var(--surface2)}
+.mode-btn small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.custom-area{border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:14px;background:var(--surface2)}
+.custom-area p{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.ct-head,.ct-row{display:grid;gap:6px;align-items:center}
+.ct-head{font-size:12px;font-weight:700;color:var(--muted);padding:0 2px 4px}
+.ct-row{margin-bottom:6px}
+.ct-row input{padding:9px;font-size:15px;min-height:42px;border-radius:8px}
+.ct-del{background:none;border:1px solid var(--line);border-radius:8px;color:var(--warn);font-weight:700;cursor:pointer;min-height:42px;font-size:13px;padding:0 6px}
+.ct-4{grid-template-columns:1.1fr 1fr 1fr 1fr .62fr}
+.ct-5{grid-template-columns:1.1fr 1fr 1fr 1fr 1fr .62fr}
+@media(max-width:600px){.ct-head{font-size:11px}.ct-row input{font-size:14px;padding:7px}}
+.ct-in.ocr-low{background:#FFF3CD !important;border-color:#E3A008 !important}
+.ct-in.ocr-maybe{background:#FFF9E6 !important;border-color:#D8C58A !important}
+.ocr-box{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:#fff}
+.ocr-box .ocr-status{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.ocr-box .ocr-status.err{color:#B42318;font-weight:600}
+#customPicker{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+#customPicker .lbl{font-weight:700;margin-bottom:8px;font-size:15px}
+.chip.fault{border-color:var(--warn);color:var(--warn)}
+#customVerdicts{font-size:13.5px;margin-top:10px;display:grid;gap:4px}
+#customVerdicts .fv{color:var(--warn);font-weight:600}
+.fig-wrap svg{max-width:360px}
+/* tools entry + contact modal */
+.wx-entry{text-align:center;margin:14px 0 4px}
+.wx-btn{display:inline-block;background:var(--accent-soft);color:var(--ink);border:2px solid var(--accent);border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer;min-height:52px;font-family:inherit;line-height:1.3;max-width:100%}
+.wx-btn:hover{background:var(--surface2)}
+.wx-btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.wx-overlay{display:none;position:fixed;inset:0;z-index:60;background:rgba(10,20,28,.55);align-items:center;justify-content:center;padding:20px}
+.wx-overlay.open{display:flex}
+.wx-modal{background:var(--surface);color:var(--ink);border-radius:20px;padding:28px 24px 24px;max-width:380px;width:100%;text-align:center;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.wx-modal h3{margin:0 28px 6px;font-size:21px}
+.wx-modal .wx-guide{margin:0 0 16px;color:var(--muted);font-size:15px}
+.wx-close{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.wx-id{font-size:32px;font-weight:900;letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);border:1.5px dashed var(--accent);border-radius:14px;padding:14px 8px;margin:0 0 16px;word-break:break-all;min-height:72px}
+.wx-copy{width:100%}
+.wx-copied-note{font-size:13px;color:var(--good);font-weight:700;min-height:20px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>温酒盏宝藏小工具之<span>男士选码助手</span></h1>
+<p class="subtitle">不用看尺码表，<strong>拿把卷尺量好、填进来就行</strong>。先认身材，再对数据，直接告诉你买几码、穿上每个部位是什么感觉。</p>
+</header>
+
+<div class="wx-entry">
+  <button class="wx-btn" id="wxOpenBtn" type="button">👉 点我，领取更多免费宝藏男士小工具</button>
+</div>
+
+<div class="wx-overlay" id="wxOverlay" aria-hidden="true">
+  <div class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="wxModalTitle">
+    <button class="wx-close" id="wxCloseBtn" type="button" aria-label="关闭">×</button>
+    <h3 id="wxModalTitle">免费宝藏男士小工具</h3>
+    <p class="wx-guide">加个微信，新工具做好了第一时间发你</p>
+    <div class="wx-id" id="wxIdText"></div>
+    <button class="btn btn-primary wx-copy" id="wxCopyBtn" type="button">复制微信号</button>
+    <p class="wx-copied-note" id="wxCopiedNote"></p>
+  </div>
+</div>
+
+<div class="steps" id="stepsBar">
+  <div class="step-pill active" data-s="1"><b>1</b><span>选身材类型</span></div>
+  <div class="step-pill" data-s="2"><b>2</b><span>填卷尺数据</span></div>
+  <div class="step-pill" data-s="3"><b>3</b><span>选衣服看结果</span></div>
+</div>
+
+<!-- STEP 1 -->
+<section id="step1">
+  <div class="sec-head"><div class="num">01</div><div><h2>你是哪种身材？</h2><p>对着镜子看看，选最像你的一个。选完下面会按你的类型重点提醒。</p></div></div>
+  <div class="type-grid" id="typeGrid"></div>
+</section>
+
+<!-- STEP 2 -->
+<section id="step2">
+  <div class="sec-head"><div class="num">02</div><div><h2>拿卷尺，量这几圈</h2><p>穿薄衣服量，别吸气别鼓肚子，卷尺贴着身体、别勒进肉里。单位都是厘米。</p></div></div>
+  <div class="card">
+    <div class="field-grid">
+      <div class="field"><label>身高 <span class="req">必填</span></label><p class="tip">脱鞋站直，平时买衣服报的那个数就行</p><div class="input-row"><input type="number" id="inHeight" inputmode="decimal" placeholder="如 175"><span class="unit">cm</span></div></div>
+      <div class="field"><label>体重 <span class="opt">选填</span></label><p class="tip">用来帮你核对量得准不准，不填也不影响选码</p><div class="input-row"><input type="number" id="inWeight" inputmode="decimal" placeholder="如 72"><span class="unit">kg</span></div><div class="convert" id="bmiHint"></div></div>
+      <div class="field"><label>体脂率 <span class="opt">选填</span></label><p class="tip">健身的兄弟填一下：体重不轻但体脂低，别被当成胖。体脂秤、健身房测的都行，不填也能正常用</p><div class="input-row"><input type="number" id="inBodyfat" inputmode="decimal" placeholder="如 15"><span class="unit">%</span></div><div class="convert" id="bfHint"></div></div>
+      <div class="field"><label>胸围 <span class="req">必填</span></label><p class="tip">卷尺从腋下绕胸部最宽一圈，自然呼吸，别鼓气</p><div class="input-row"><input type="number" id="inChest" inputmode="decimal" placeholder="如 96"><span class="unit">cm</span></div></div>
+      <div class="field"><label>肩宽 <span class="opt">选填 · 能量就量</span></label><p class="tip">能量就量、填了判断更准：从左肩骨头最外头横着量到右肩最外头。自己量后背容易偏，量不了就空着，工具会按胸围帮你估，不拦着往下走</p><div class="input-row"><input type="number" id="inShoulder" inputmode="decimal" placeholder="如 46，可空着"><span class="unit">cm</span></div></div>
+      <div class="field"><label>腰围 <span class="req">必填</span></label><p class="tip">肚脐那一圈量，别量裤腰的位置；有肚子的就量肚子最鼓那圈</p><div class="input-row"><input type="number" id="inWaist" inputmode="decimal" placeholder="如 84"><span class="unit">cm</span></div><div class="convert" id="waistConvert"></div></div>
+      <div class="field"><label>臀围 <span class="req">必填</span></label><p class="tip">屁股最翘、最宽的那一圈</p><div class="input-row"><input type="number" id="inHip" inputmode="decimal" placeholder="如 98"><span class="unit">cm</span></div></div>
+      <div class="field"><label>大腿围 <span class="req">必填</span></label><p class="tip">大腿根往下一点、最粗的那一圈</p><div class="input-row"><input type="number" id="inThigh" inputmode="decimal" placeholder="如 56"><span class="unit">cm</span></div></div>
+      <div class="field"><label>内腿长 <span class="opt">选填 · 能量就量</span></label><p class="tip">能量就量、填了裤长判断更准：从裆底量到脚踝内侧，或量一条你最合身裤子的内侧缝长。这个最难自己量准，量不了就空着，工具会按身高帮你估，不拦着往下走</p><div class="input-row"><input type="number" id="inInseam" inputmode="decimal" placeholder="如 74，可空着"><span class="unit">cm</span></div></div>
+    </div>
+    <p class="privacy">🔒 你填的数字只在这台手机/电脑上算，不保存、不上传，关掉页面就没了。</p>
+  </div>
+
+  <!-- Calibration -->
+  <div class="card" style="margin-top:12px">
+    <div class="cal-head">
+      <div><h3 style="margin:0;font-size:17px">有穿得特别合身的衣服？加上它，推荐更准</h3>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:14px">可选，能跳过。最多加 3 件。工具会记住你穿着舒服时衣服比身体大多少，下次就按你的习惯推。</p></div>
+      <button class="btn btn-primary btn-sm" id="addCalBtn" type="button">＋ 加一件</button>
+    </div>
+    <div id="calList"></div>
+    <div class="note">衣服的尺寸数字从哪来？① 商品详情页的尺码表里就有；② 量你那件衣服也行：衣服平铺，胸围量腋下横着的宽度 ×2，裤子腰围量裤腰横宽 ×2，大腿围量大腿处横宽 ×2。<br>商品链接只是帮你记着这是哪件：<strong>链接里的尺码表工具读不到（电商平台拦着），要校准请把尺码表的数字填进来。</strong></div>
+    <div id="calWarn"></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section id="step3">
+  <div class="sec-head"><div class="num">03</div><div><h2>想买什么衣服？</h2><p>选品类，再选你想要的穿着效果，马上出结果。</p></div></div>
+  <div class="card">
+    <div class="mode-row" id="modeRow">
+      <button class="mode-btn selected" data-mode="generic" type="button">通用尺码表推荐<small>不知道买几码，先用这个</small></button>
+      <button class="mode-btn" data-mode="custom" type="button">拿这件衣服的尺码表反推<small>已经看中某件，把它的尺码表填进来</small></button>
+    </div>
+    <div class="tabs">
+      <button class="tab selected" data-cat="top" type="button">上衣</button>
+      <button class="tab" data-cat="bottom" type="button">裤子</button>
+    </div>
+    <div class="custom-area" id="customArea" style="display:none">
+      <p>把商品页那张尺码表照着抄进来：一行一个码，数字都是<strong>成衣尺寸</strong>（单位 cm）。哪一列这张表没给就空着，那个部位就不判断、会在结果里注明。尺码名没填的行会被忽略。</p>
+      <div class="ocr-box">
+        <button class="btn btn-primary btn-sm" id="ocrBtn" type="button">📷 拍尺码表，自动填表（测试中）</button>
+        <input type="file" id="ocrFile" accept="image/*" style="display:none">
+        <p class="ocr-status" id="ocrStatus">懒得一个个敲？把尺码表截图或照片选进来，自动识别填表。识别在本机完成，照片不上传。第一次用要下载识别组件（约 9 MB），请在 Wi-Fi 下试。识别完<strong>标黄的格子</strong>是它没把握的，务必对着原图核对一眼。</p>
+      </div>
+      <div class="ct-head" id="ctHead"></div>
+      <div id="ctRows"></div>
+      <button class="btn btn-ghost btn-sm" id="ctAddBtn" type="button">＋ 再加一行</button>
+    </div>
+    <div class="garment-grid" id="garmentGrid"></div>
+    <div class="fit-row"><div class="lbl">想要的效果</div><div class="radio-row" id="fitRow">
+      <button class="chip" data-fit="slim" type="button">修身 · 显身材</button>
+      <button class="chip selected" data-fit="regular" type="button">合身 · 日常舒服</button>
+      <button class="chip" data-fit="loose" type="button">宽松 · 松弛感</button>
+    </div></div>
+    <div class="length-row" id="lengthRow"><div class="lbl" style="font-weight:700;margin-bottom:8px">裤长款式</div><div class="radio-row" id="lengthOpts">
+      <button class="chip" data-len="nine" type="button">九分款</button>
+      <button class="chip selected" data-len="regular" type="button">常规款</button>
+      <button class="chip" data-len="long" type="button">加长款</button>
+    </div></div>
+    <div class="err" id="errBox"></div>
+    <div style="margin-top:18px"><button class="btn btn-orange" id="calcBtn" type="button">看看我该买几码 →</button></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-hero">
+      <div class="small" id="resTypeLine"></div>
+      <div class="big" id="resBig"></div>
+      <div class="big2" id="resSub"></div>
+    </div>
+    <div class="cal-banner" id="calBanner" style="display:none"></div>
+    <div class="range-box" id="rangeBox"><h3>照着这个数去挑</h3><p class="range-intro">左边是你的身体净尺寸，中间是这件衣服应该有的成衣尺寸，右边是能接受的浮动范围——拿这个范围去对商品页尺码表，比只看码数靠谱。</p><div id="rangeList"></div><div class="neighbor" id="neighborBox"></div></div>
+    <div class="fig-box"><h3>穿上大概是这个效果</h3><p class="fig-note">模拟示意图：身形按你的数据画，衣服按所选尺码的成衣尺寸画。标注的数字和下面逐部位卡片是同一套数。</p><div class="fig-wrap" id="figSvg"></div></div>
+    <div id="customPicker" style="display:none"><div class="lbl">这张表里的码，点一个看穿上效果（图和下面卡片会跟着换）</div><div class="radio-row" id="customChips"></div><div id="customVerdicts"></div></div>
+    <div class="type-remind fitness-remind" id="fitnessBox" style="display:none"><h3>健身身材专属提醒</h3><p id="fitnessText" style="margin:0;font-size:14px"></p></div>
+    <div class="fit-row" style="margin-top:16px"><div class="lbl">换个效果对比一下（码数会跟着变）</div><div class="radio-row" id="fitRow2">
+      <button class="chip" data-fit="slim" type="button">修身</button>
+      <button class="chip" data-fit="regular" type="button">合身</button>
+      <button class="chip" data-fit="loose" type="button">宽松</button>
+    </div></div>
+    <div class="part-list" id="partList"></div>
+    <div class="summary-box"><h3>一句话总评</h3><p id="resSummary" style="margin:0"></p></div>
+    <div class="type-remind"><h3 id="remindTitle"></h3><p id="remindText" style="margin:0;font-size:14px"></p></div>
+    <div class="summary-box" id="keyBox"><h3 id="keyTitle">关键总结：你这类身材，记住这几条</h3><ul id="keyList" style="margin:6px 0 0;padding-left:20px"></ul><p style="margin:8px 0 0;font-size:13px;color:var(--muted)">这几条是按你自己的数据算的，以后买任何衣服，先拿这几条红线去对尺码表。</p></div>
+    <p class="disclaimer" id="genericDisclaimer">这是按通用尺码表估算的。下单前把上面这几个成衣尺寸和商品页尺码表对一下，对得上就八九不离十。</p>
+    <p class="disclaimer" id="customDisclaimer" style="display:none">按你填的这张尺码表算的，数字填错结果就错；下单前再和商品页对一眼。</p>
+  </div>
+
+  <details><summary>本工具用的通用尺码表（点开看数据依据）</summary>
+    <p style="font-size:13.5px;margin:8px 0 0">这是上面推荐的计算依据，不用看也能正常用。</p>
+    <div class="scroll-x"><table class="size-table"><tr><th>上衣码</th><th>号型</th><th>成衣胸围</th><th>肩宽</th><th>衣长</th></tr>
+    <tr><td>S</td><td>165/84A</td><td>100</td><td>44</td><td>68</td></tr><tr><td>M</td><td>170/88A</td><td>104</td><td>45.5</td><td>70</td></tr><tr><td>L</td><td>175/92A</td><td>108</td><td>47</td><td>72</td></tr><tr><td>XL</td><td>180/96A</td><td>113</td><td>48.5</td><td>74</td></tr><tr><td>2XL</td><td>185/100A</td><td>118</td><td>50</td><td>76</td></tr><tr><td>3XL</td><td>—</td><td>123</td><td>51.5</td><td>78</td></tr></table></div>
+    <p style="font-size:13px;color:var(--muted)">衬衫成衣胸围 −2、夹克/外套 +2、羽绒服 +4（羽绒服是按里面还要穿毛衣估的）。裤子按腰围码：28 码腰围 71 起，每大一码腰围约 +2.5、臀围 +2.5、大腿围 +1.5，一直到 40 码。</p>
+  </details>
+</section>
+
+<footer>免费工具 · 无偿分享给不会看尺码表的兄弟们<br>量一次，买衣服心里就有数了。</footer>
+</div>
+
+<script>
+var TYPES = {
+  fitness:{name:"健身倒三角", how:"肩膀胸肌明显宽，腰却细——健身练出来的那种身材", core:"上衣按胸围和肩宽选码，腰身空着是正常的，别为了腰去选小码；裤子先保大腿围，腰大了系皮带或选锥形裤。"},
+  standard:{name:"标准匀称型", how:"上上下下比例匀称，没有哪儿特别突出", core:"最省心，按常规尺码表走就行，合身档基本不会出错。"},
+  slim:{name:"瘦长型", how:"偏瘦、骨架小，衣服容易穿得空荡荡", core:"别贪大，优先合身码；重点盯衣长和裤长，短了会显局促。"},
+  apple:{name:"苹果型 · 肚子型", how:"肉主要长在肚子上，腰围快赶上甚至超过胸围", core:"上衣先保腰腹别勒肚子；裤子选中高腰、先保腰围和臀围，别选低腰小脚裤。"},
+  pear:{name:"臀腿粗型", how:"屁股和大腿明显粗，裤子老是卡裆、勒大腿", core:"裤子按臀围和大腿围选码，别按腰围；直筒和锥形最稳，小脚裤要慎重。"},
+  obese:{name:"肥胖型 · 大码", how:"整体围度都大，普通码经常穿到最大还紧", core:"先保最紧的部位（一般是肚子和大腿），面料优先选带弹力的，版型选宽松款。"},
+  short:{name:"矮壮型", how:"个子不高但身板厚实，衣服一穿长就显矮", core:"围度该选几码选几码，但长度单独盯：衣长别盖过屁股太多，裤子优先短款/九分。"},
+  auto:{name:"不确定，帮我判断", how:"不知道自己算哪种？先填下面的数据，工具按你的数字自动归类", core:""}
+};
+var selectedType = null;
+var typeGrid = document.getElementById('typeGrid');
+Object.keys(TYPES).forEach(function(k){
+  var t = TYPES[k];
+  var b = document.createElement('button');
+  b.type='button'; b.className='type-card'+(k==='auto'?' auto':''); b.dataset.type=k;
+  b.innerHTML = '<h3>'+t.name+(k!=='auto'?'<span class="tag">点我选</span>':'')+'</h3><p class="how">'+t.how+'</p>'+(t.core?'<p class="core">选码原则：'+t.core+'</p>':'');
+  b.addEventListener('click', function(){
+    selectedType = k;
+    document.querySelectorAll('.type-card').forEach(function(c){c.classList.toggle('selected', c.dataset.type===k)});
+    updateSteps();
+    document.getElementById('step2').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  typeGrid.appendChild(b);
+});
+
+function num(id){ var v = parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; }
+function updateSteps(){
+  var hasData = num('inHeight') && num('inChest');
+  document.querySelectorAll('.step-pill').forEach(function(p){
+    var s = +p.dataset.s;
+    p.classList.toggle('active', (s===1 && !selectedType) || (s===2 && selectedType && !hasData) || (s===3 && selectedType && !!hasData));
+    p.classList.toggle('done', (s===1 && !!selectedType) || (s===2 && !!hasData));
+  });
+}
+['inHeight','inChest'].forEach(function(id){ document.getElementById(id).addEventListener('input', updateSteps); });
+
+document.getElementById('inWaist').addEventListener('input', function(){
+  var w = num('inWaist'); var el = document.getElementById('waistConvert');
+  if(!w){ el.textContent=''; return; }
+  var shi = w/33.33; var zheng = Math.floor(shi); var cun = Math.round((shi-zheng)*10);
+  if(cun===10){ zheng+=1; cun=0; }
+  el.textContent = '≈ ' + zheng + ' 尺' + (cun? ' '+cun+' 寸':'整') + '（平时说的二尺五就是这么来的）';
+});
+document.getElementById('inWeight').addEventListener('input', showBmi);
+document.getElementById('inHeight').addEventListener('input', showBmi);
+function showBmi(){
+  var h=num('inHeight'), w=num('inWeight'), el=document.getElementById('bmiHint');
+  if(!h||!w){ el.textContent=''; return; }
+  var bmi = w/Math.pow(h/100,2);
+  el.textContent = '参考：你的体型指数约 '+bmi.toFixed(1)+(bmi<18.5?'，偏瘦':bmi<24?'，在正常范围':bmi<28?'，偏重':'，偏胖')+'，和围度对一下，差太多可能是哪圈量错了';
+}
+
+document.getElementById('inBodyfat').addEventListener('input', function(){
+  var bf = num('inBodyfat'); var el = document.getElementById('bfHint');
+  if(!bf){ el.textContent=''; return; }
+  el.textContent = bf<=15 ? '体脂很低，是肌肉型身材——选码会按健身身材走，不按体重把你当胖' : bf<=18 ? '体脂偏低、肌肉量不错，归类时会优先往健身身材靠' : bf>=28 ? '体脂偏高，选码提醒里会强调先保腰腹' : '已记下，会在归类和提醒里参考它';
+});
+
+/* Auto classify - priority per spec; bodyfat (optional) corrects muscle-vs-fat mistakes */
+function classify(d){
+  var bf = d.bodyfat;
+  var lowBf = bf!=null && bf<=18;
+  if(lowBf && d.chest - d.waist >= 14 && d.shoulder >= 46) return 'fitness';
+  if(bf!=null && bf>=28 && d.waist >= d.chest - 6) return 'apple';
+  if(d.waist >= d.chest - 4) return 'apple';
+  if(d.chest - d.waist >= 16 && d.shoulder >= 47) return 'fitness';
+  if(d.hip - d.waist >= 26 || d.thigh >= 60) return 'pear';
+  if(!lowBf && (d.chest >= 112 || d.waist >= 100)) return 'obese';
+  if(bf!=null && bf>=28 && d.waist >= 98) return 'obese';
+  if(d.height <= 168 && d.chest - d.waist < 16) return 'short';
+  if(d.chest < 92 && !lowBf) return 'slim';
+  return 'standard';
+}
+
+/* Calibration */
+var calCount = 0;
+var calList = document.getElementById('calList');
+document.getElementById('addCalBtn').addEventListener('click', function(){
+  if(calCount >= 3){ alertMsg('最多加 3 件，挑最合身、最常穿的就行'); return; }
+  calCount++;
+  var div = document.createElement('div'); div.className='cal-item'; div.dataset.cal='1';
+  div.innerHTML = '<h4>合身衣服 '+calCount+' <button type="button" class="cal-del">删除</button></h4>'
+    + '<div class="mini-grid"><div><label>种类</label><select class="cal-cat"><option value="top">上衣类</option><option value="bottom">裤子类</option></select></div>'
+    + '<div><label>当时买的尺码（写字就行）</label><input type="text" class="cal-size" placeholder="如 L / 32码"></div>'
+    + '<div><label>合身程度</label><select class="cal-feel"><option value="perfect">非常合身</option><option value="loose">有点松</option><option value="tight">有点紧</option></select></div></div>'
+    + '<div class="mini-grid cal-top-fields" style="margin-top:8px"><div><label>成衣胸围 cm</label><input type="number" class="cal-chest" inputmode="decimal"></div><div><label>成衣肩宽 cm</label><input type="number" class="cal-shoulder" inputmode="decimal"></div><div><label>成衣衣长 cm</label><input type="number" class="cal-length" inputmode="decimal"></div></div>'
+    + '<div class="mini-grid cal-bottom-fields" style="margin-top:8px;display:none"><div><label>成衣腰围 cm</label><input type="number" class="cal-waist" inputmode="decimal"></div><div><label>成衣臀围 cm</label><input type="number" class="cal-hip" inputmode="decimal"></div><div><label>成衣大腿围 cm</label><input type="number" class="cal-thigh" inputmode="decimal"></div><div><label>成衣裤长(内长) cm</label><input type="number" class="cal-inseam" inputmode="decimal"></div></div>'
+    + '<div style="margin-top:8px"><label style="font-size:12px;color:var(--muted);font-weight:600">商品链接（选填，只是帮你记着是哪件）</label><input type="url" class="cal-link" placeholder="粘贴链接，仅备注，不参与计算"></div>';
+  calList.appendChild(div);
+  var catSel = div.querySelector('.cal-cat');
+  catSel.addEventListener('change', function(){
+    div.querySelector('.cal-top-fields').style.display = catSel.value==='top' ? 'grid':'none';
+    div.querySelector('.cal-bottom-fields').style.display = catSel.value==='bottom' ? 'grid':'none';
+  });
+  div.querySelector('.cal-del').addEventListener('click', function(){ div.remove(); calCount--; });
+});
+function alertMsg(m){ var e=document.getElementById('errBox'); e.textContent=m; e.style.display='block'; e.scrollIntoView({behavior:'smooth',block:'center'}); }
+
+function getCalibration(d){
+  var sums={}, counts={}, ignored=[], used=0;
+  document.querySelectorAll('[data-cal]').forEach(function(div, idx){
+    var feel = div.querySelector('.cal-feel').value;
+    var adj = feel==='loose' ? -2 : feel==='tight' ? 2 : 0;
+    var cat = div.querySelector('.cal-cat').value;
+    var any=false;
+    function add(key, garment, body, min, max){
+      if(garment==null||garment===''||isNaN(garment)) return;
+      var ease = (parseFloat(garment) - body) + adj;
+      if(ease < min || ease > max){ ignored.push('第 '+(idx+1)+' 件的'+key+'对不上，已跳过这一项（可能那张尺码表标的是身体尺寸，不是衣服尺寸）'); return; }
+      sums[key]=(sums[key]||0)+ease; counts[key]=(counts[key]||0)+1; any=true;
+    }
+    if(cat==='top'){
+      var c=div.querySelector('.cal-chest').value, s=div.querySelector('.cal-shoulder').value;
+      add('胸围', c, d.chest, -2, 30); add('肩宽', s, d.shoulder, -6, 12);
+    } else {
+      add('腰围', div.querySelector('.cal-waist').value, d.waist, -5, 12);
+      add('臀围', div.querySelector('.cal-hip').value, d.hip, -2, 30);
+      add('大腿围', div.querySelector('.cal-thigh').value, d.thigh, -2, 30);
+    }
+    if(any) used++;
+  });
+  var avg={}; Object.keys(sums).forEach(function(k){ avg[k]=sums[k]/counts[k]; });
+  return {avg:avg, used:used, ignored:ignored};
+}
+
+/* Garment selection */
+var TOPS = [{id:'tshirt',name:'T恤',adj:0},{id:'hoodie',name:'卫衣',adj:0},{id:'shirt',name:'衬衫',adj:-2},{id:'jacket',name:'夹克 / 外套',adj:2},{id:'down',name:'羽绒服',adj:4,note:'按里面还要穿毛衣估的'}];
+var BOTTOMS = [{id:'straight',name:'直筒裤',hipAdj:0,thighAdj:0},{id:'skinny',name:'小脚修身裤',hipAdj:-2,thighAdj:-3},{id:'tapered',name:'锥形裤',hipAdj:0,thighAdj:0},{id:'wide',name:'阔腿裤',hipAdj:4,thighAdj:6}];
+var cat='top', garment=TOPS[0], fit='regular', lenChoice='regular';
+var gGrid=document.getElementById('garmentGrid');
+function renderGarments(){
+  gGrid.innerHTML='';
+  var list = cat==='top'?TOPS:BOTTOMS;
+  if(!list.some(function(g){return g.id===garment.id})) garment=list[0];
+  list.forEach(function(g){
+    var b=document.createElement('button'); b.type='button'; b.className='chip'+(g.id===garment.id?' selected':''); b.textContent=g.name;
+    b.addEventListener('click', function(){ garment=g; renderGarments(); });
+    gGrid.appendChild(b);
+  });
+  document.getElementById('lengthRow').style.display = cat==='bottom' ? 'block':'none';
+}
+document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ cat=t.dataset.cat; document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('selected',x===t)}); renderGarments(); }); });
+renderGarments();
+function bindFit(rowId){
+  document.querySelectorAll('#'+rowId+' .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      fit=c.dataset.fit;
+      ['fitRow','fitRow2'].forEach(function(r){ document.querySelectorAll('#'+r+' .chip').forEach(function(x){x.classList.toggle('selected',x.dataset.fit===fit)}); });
+      if(document.getElementById('result').style.display==='block') calculate(true);
+    });
+  });
+}
+bindFit('fitRow'); bindFit('fitRow2');
+document.querySelectorAll('#lengthOpts .chip').forEach(function(c){ c.addEventListener('click', function(){ lenChoice=c.dataset.len; document.querySelectorAll('#lengthOpts .chip').forEach(function(x){x.classList.toggle('selected',x===c)}); if(document.getElementById('result').style.display==='block') calculate(true); }); });
+
+/* Size data */
+var TOP_SIZES=[
+ {label:'S', code:'165/84A', chest:100, shoulder:44, len:68},
+ {label:'M', code:'170/88A', chest:104, shoulder:45.5, len:70},
+ {label:'L', code:'175/92A', chest:108, shoulder:47, len:72},
+ {label:'XL', code:'180/96A', chest:113, shoulder:48.5, len:74},
+ {label:'2XL', code:'185/100A', chest:118, shoulder:50, len:76},
+ {label:'3XL', code:'', chest:123, shoulder:51.5, len:78}
+];
+var PANT_SIZES=[28,29,30,31,32,33,34,36,38,40].map(function(code){
+  var base={28:[71,92,54],29:[74,94.5,55.5],30:[76,97,57],31:[79,99.5,58.5],32:[81.5,102,60],33:[84,104.5,61.5],34:[86.5,107,63],36:[91.5,112,66],38:[96.5,117,69],40:[101.5,122,72]}[code];
+  return {code:code, waist:base[0], hip:base[1], thigh:base[2], inseam:76+(code-28)*0.5};
+});
+var FIT_TOP={slim:6, regular:11, loose:17};
+var FIT_HIP={slim:8, regular:12, loose:17};
+
+function partEl(name, tag, text, level, basis){
+  return '<div class="part '+(level||'')+'"><div class="pname">'+name+'</div><div><span class="ptag">'+tag+'</span><p>'+text+(basis?' <span class="basis">'+basis+'</span>':'')+'</p></div></div>';
+}
+function fmt(n){ return Math.round(n*10)/10; }
+
+/* ---- Range panel / neighbour sizes / figure helpers ---- */
+function lvlColor(lvl){ return lvl==='warn' ? '#b42318' : lvl==='mid' ? '#8a6d00' : '#1a7a4a'; }
+function rangeRow(name, body, targetG, lowG, highG, lowTxt, highTxt, calNote, floatTxt){
+  var fl = floatTxt || ('浮动 '+(lowG-body>=0?'+':'')+fmt(lowG-body)+' ~ +'+fmt(highG-body)+'cm');
+  return '<div class="range-row"><span class="rname">'+name+'</span> '+(calNote?'<span class="cal-tag">按你那件合身衣服校准</span>':'')
+    +'<div class="rnums">你的净尺寸 <b>'+fmt(body)+'cm</b> → 目标成衣 <b>'+fmt(targetG)+'cm</b> → 可接受 <b>'+fmt(lowG)+'–'+fmt(highG)+'cm</b>（'+fl+'）</div>'
+    +'<div class="rcons">低于 '+fmt(lowG)+'cm：'+lowTxt+'；高于 '+fmt(highG)+'cm：'+highTxt+'。</div></div>';
+}
+function dot(x,y,lvl,label,val){
+  return '<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+lvlColor(lvl)+'"/><text x="'+(x+10)+'" y="'+(y+4)+'" font-size="12" font-weight="700" fill="'+lvlColor(lvl)+'">'+label+' '+val+'</text>';
+}
+/* ---- Simulated figure: body from user's data, garment from chosen size's real dims ---- */
+function bodyGeom(d){
+  var cx=112, feetY=388;
+  var hipY = feetY - ((d.inseam+20)/d.height)*350;
+  hipY = Math.max(170, Math.min(214, hipY));
+  var shoulderY=78, chestY=shoulderY+36, waistY=hipY-38;
+  return {cx:cx, feetY:feetY, hipY:hipY, shoulderY:shoulderY, chestY:chestY, waistY:waistY,
+    shH:d.shoulder*1.02, chH:Math.max(d.chest*0.5, d.shoulder*0.84), waH:d.waist*0.5, hiH:d.hip*0.5, thW:d.thigh*0.34, scale:350/d.height};
+}
+function torsoPath(B, pad){
+  var cx=B.cx; pad=pad||0;
+  var pts=[[cx-B.shH-pad,B.shoulderY],[cx-B.chH-pad,B.chestY],[cx-B.waH-pad,B.waistY],[cx-B.hiH-pad,B.hipY],[cx+B.hiH+pad,B.hipY],[cx+B.waH+pad,B.waistY],[cx+B.chH+pad,B.chestY],[cx+B.shH+pad,B.shoulderY]];
+  return 'M '+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L ')+' Z';
+}
+function legsBody(B){
+  var cx=B.cx, lw=B.thW/2+3;
+  return '<path d="M '+(cx-B.hiH)+' '+B.hipY+' L '+cx+' '+B.hipY+' L '+(cx-3)+' '+(B.feetY-8)+' L '+(cx-lw-5)+' '+(B.feetY-8)+' Z" fill="#d9c6ae" stroke="var(--muted)" stroke-width="1.5"/>'
+    +'<path d="M '+cx+' '+B.hipY+' L '+(cx+B.hiH)+' '+B.hipY+' L '+(cx+lw+5)+' '+(B.feetY-8)+' L '+(cx+3)+' '+(B.feetY-8)+' Z" fill="#d9c6ae" stroke="var(--muted)" stroke-width="1.5"/>';
+}
+function headDraw(B){
+  return '<rect x="'+(B.cx-6)+'" y="54" width="12" height="16" fill="#eec39f"/><circle cx="'+B.cx+'" cy="38" r="18" fill="#eec39f" stroke="var(--muted)" stroke-width="1.5"/>';
+}
+function shoesDraw(B, lw){
+  var cx=B.cx;
+  return '<path d="M '+(cx-lw-12)+' '+B.feetY+' h '+(lw+9)+' M '+(cx+3)+' '+B.feetY+' h '+(lw+9)+'" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" fill="none"/>';
+}
+function bellyDraw(B, belly){
+  if(!belly) return '';
+  return '<ellipse cx="'+B.cx+'" cy="'+(B.waistY+6)+'" rx="'+(B.waH+6)+'" ry="25" fill="#d9c6ae" stroke="var(--muted)" stroke-width="1.5"/>';
+}
+function wrinkle(x, y, w){
+  return '<path d="M '+(x-w)+' '+y+' q '+(w*0.5)+' 5 '+w+' 0 M '+(x-w*0.7)+' '+(y+8)+' q '+(w*0.35)+' 4 '+(w*0.7)+' 0" stroke="#b42318" stroke-width="1.6" fill="none" opacity="0.8"/>';
+}
+function drawFigureTop(d, g, best, lv){
+  var B=bodyGeom(d), cx=B.cx;
+  var belly = d.waist >= d.chest-10;
+  var lw=B.thW/2+5;
+  var basePants='<path d="M '+(cx-B.hiH+2)+' '+(B.hipY-14)+' L '+(cx+B.hiH-2)+' '+(B.hipY-14)+' L '+(cx+lw+3)+' '+(B.feetY-10)+' L '+(cx+4)+' '+(B.feetY-10)+' L '+cx+' '+(B.hipY+18)+' L '+(cx-4)+' '+(B.feetY-10)+' L '+(cx-lw-3)+' '+(B.feetY-10)+' Z" fill="#66727c" stroke="var(--muted)" stroke-width="1.5"/>';
+  var gShH=g.shoulder*1.02;
+  var drop = best.sd>1 ? Math.min(9,(best.sd-1)*3) : 0;
+  var gChH=Math.max(B.chH + best.ease*0.5, gShH*0.8);
+  var gWaH=Math.max(gChH*0.96, B.waH + best.ease*0.35);
+  var hemY=Math.min(B.shoulderY + g.len*B.scale, B.feetY-64);
+  var gHemH=gChH*0.99;
+  var garment='<path d="M '+(cx-gShH)+' '+(B.shoulderY+drop)+' L '+(cx-gShH-11)+' '+(B.shoulderY+drop+30)+' L '+(cx-gChH+1)+' '+(B.shoulderY+46)+' L '+(cx-gHemH)+' '+hemY+' L '+(cx+gHemH)+' '+hemY+' L '+(cx+gChH-1)+' '+(B.shoulderY+46)+' L '+(cx+gShH+11)+' '+(B.shoulderY+drop+30)+' L '+(cx+gShH)+' '+(B.shoulderY+drop)+' L '+cx+' '+B.shoulderY+' Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>';
+  var tight = lv.chest==='warn' ? '<ellipse cx="'+cx+'" cy="'+B.chestY+'" rx="'+(gChH*0.92)+'" ry="15" fill="#b42318" opacity="0.20"/>'+wrinkle(cx, B.chestY-4, gChH*0.55) : '';
+  var hemTxt = g.len > d.height*0.43 ? '衣长 '+g.len+' · 盖臀' : g.len < d.height*0.38 ? '衣长 '+g.len+' · 偏短' : '衣长 '+g.len+' · 到胯部';
+  var svg='<svg viewBox="0 0 360 404" role="img" aria-label="上衣穿着模拟示意图">'
+    + legsBody(B) + basePants + shoesDraw(B, lw)
+    + '<path d="'+torsoPath(B,0)+'" fill="#d9c6ae" stroke="var(--muted)" stroke-width="1.5"/>' + bellyDraw(B, belly)
+    + garment + tight + headDraw(B)
+    + dot(cx+gShH, B.shoulderY+drop, lv.shoulder, best.sd<=-1.5?'肩窄':best.sd<=1?'正肩':best.sd<=3?'微落肩':'落肩', (best.sd>=0?'+':'')+fmt(best.sd)+'cm')
+    + dot(cx+gChH, B.chestY, lv.chest, '胸围余量', '+'+fmt(best.ease)+'cm')
+    + '<circle cx="'+(cx+gHemH)+'" cy="'+hemY+'" r="5" fill="'+lvlColor(lv.len)+'"/><text x="'+(cx+gHemH+10)+'" y="'+(hemY+4)+'" font-size="12" font-weight="700" fill="'+lvlColor(lv.len)+'">'+hemTxt+'</text>'
+    +'</svg>';
+  document.getElementById('figSvg').innerHTML = svg;
+}
+function drawFigureBottom(d, pg, bestB, lv, garmentId){
+  var B=bodyGeom(d), cx=B.cx;
+  var belly = d.waist >= d.chest-10;
+  var baseTee='<path d="'+torsoPath(B,3)+'" fill="#a8bcc7" stroke="var(--muted)" stroke-width="1.5"/><rect x="'+(cx-B.hiH-3)+'" y="'+(B.hipY-4)+'" width="'+((B.hiH+3)*2)+'" height="6" fill="#a8bcc7"/>';
+  var waistYp=B.waistY+4;
+  var gWaH=Math.max(B.waH + bestB.wd*0.5, 15);
+  var gHiH=B.hiH + bestB.he*0.5;
+  var thHalf=B.thW/2 + bestB.te*0.28 + 2;
+  var ankHalf = garmentId==='skinny' ? thHalf*0.5 : garmentId==='tapered' ? thHalf*0.62 : garmentId==='wide' ? thHalf*1.15+3 : thHalf*0.92;
+  var legOff=gHiH*0.5;
+  var ankleY=B.feetY-12, ld=pg.inseam-d.inseam;
+  var hemY = ld<-1 ? ankleY + ld*2.2 : ankleY+2;
+  var pants='<path d="M '+(cx-gWaH)+' '+waistYp+' L '+(cx+gWaH)+' '+waistYp+' L '+(cx+gHiH)+' '+B.hipY+' L '+(cx+legOff+ankHalf)+' '+hemY+' L '+(cx+legOff-ankHalf)+' '+hemY+' L '+cx+' '+(B.hipY+24)+' L '+(cx-legOff+ankHalf)+' '+hemY+' L '+(cx-legOff-ankHalf)+' '+hemY+' L '+(cx-gHiH)+' '+B.hipY+' Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/>';
+  var stack = ld>5 ? '<path d="M '+(cx-legOff-ankHalf)+' '+hemY+' q 5 6 10 0 q 5 6 10 0 M '+(cx+legOff-ankHalf)+' '+hemY+' q 5 6 10 0 q 5 6 10 0" fill="none" stroke="var(--accent)" stroke-width="2"/>' : '';
+  var ankleSkin = ld<-2 ? '<path d="M '+(cx-legOff)+' '+(hemY+4)+' L '+(cx-legOff)+' '+(B.feetY-8)+' M '+(cx+legOff)+' '+(hemY+4)+' L '+(cx+legOff)+' '+(B.feetY-8)+'" stroke="#eec39f" stroke-width="7"/>' : '';
+  var tight = (lv.hip==='warn' ? '<ellipse cx="'+cx+'" cy="'+B.hipY+'" rx="'+(gHiH*0.9)+'" ry="12" fill="#b42318" opacity="0.20"/>'+wrinkle(cx, B.hipY-2, gHiH*0.5) : '') + (lv.thigh==='warn' ? wrinkle(cx+legOff, B.hipY+44, thHalf*0.7) : '');
+  var hemTxt = ld < -6 ? '露脚踝' : ld < -2 ? '微露脚踝' : ld <= 2 ? '正好到鞋面' : ld <= 5 ? '轻微堆积' : '堆脚面';
+  var svg='<svg viewBox="0 0 360 404" role="img" aria-label="裤子穿着模拟示意图">'
+    + legsBody(B) + ankleSkin + pants + stack + shoesDraw(B, B.thW/2+5)
+    + '<path d="'+torsoPath(B,0)+'" fill="#d9c6ae" stroke="var(--muted)" stroke-width="1.5"/>' + bellyDraw(B, belly) + baseTee + headDraw(B)
+    + tight
+    + dot(cx+gWaH, waistYp, lv.waist, '腰围差', (bestB.wd>=0?'+':'')+fmt(bestB.wd)+'cm')
+    + dot(cx+gHiH, B.hipY, lv.hip, '臀围余量', '+'+fmt(bestB.he)+'cm')
+    + dot(cx+legOff+thHalf, B.hipY+44, lv.thigh, '大腿余量', '+'+fmt(bestB.te)+'cm')
+    + '<circle cx="'+(cx+legOff+ankHalf)+'" cy="'+hemY+'" r="5" fill="'+lvlColor(lv.len)+'"/><text x="'+(cx+legOff+ankHalf+10)+'" y="'+(hemY+4)+'" font-size="12" font-weight="700" fill="'+lvlColor(lv.len)+'">裤脚 · '+hemTxt+'</text>'
+    +'</svg>';
+  document.getElementById('figSvg').innerHTML = svg;
+}
+
+/* ---- Mode toggle + custom size-chart (reverse) ---- */
+var mode='generic';
+var customState=null;
+var ctCat=null;
+document.querySelectorAll('#modeRow .mode-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    mode=b.dataset.mode;
+    document.querySelectorAll('#modeRow .mode-btn').forEach(function(x){x.classList.toggle('selected', x===b)});
+    document.getElementById('customArea').style.display = mode==='custom' ? 'block':'none';
+    if(mode==='custom'){ buildCustomTable(); document.getElementById('lengthRow').style.display='none'; }
+    else renderGarments();
+  });
+});
+document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ if(mode==='custom') setTimeout(buildCustomTable, 0); }); });
+var CT_COLS={
+  top:[['size','尺码'],['chest','成衣胸围'],['shoulder','成衣肩宽'],['len','成衣衣长']],
+  bottom:[['size','尺码'],['waist','成衣腰围'],['hip','成衣臀围'],['thigh','成衣大腿围'],['inseam','裤长(内长)']]
+};
+var CT_EXAMPLE={ top:['S','100','44','68'], bottom:['30','76','97','57','76'] };
+function ctRowHtml(idx){
+  var cols=CT_COLS[cat], ex=CT_EXAMPLE[cat];
+  var cls = cols.length===4 ? 'ct-4':'ct-5';
+  var h='<div class="ct-row '+cls+'">';
+  cols.forEach(function(c, ci){
+    if(c[0]==='size') h+='<input type="text" class="ct-in" data-f="size" placeholder="'+(idx===0?ex[ci]:'如 L')+'">';
+    else h+='<input type="number" class="ct-in" data-f="'+c[0]+'" inputmode="decimal" placeholder="'+(idx===0?ex[ci]:'')+'">';
+  });
+  h+='<button type="button" class="ct-del">删</button></div>';
+  return h;
+}
+function buildCustomTable(){
+  if(ctCat===cat && document.querySelectorAll('#ctRows .ct-row').length) return;
+  ctCat=cat;
+  var cols=CT_COLS[cat];
+  document.getElementById('ctHead').className='ct-head '+(cols.length===4?'ct-4':'ct-5');
+  document.getElementById('ctHead').innerHTML = cols.map(function(c){return '<span>'+c[1]+'</span>'}).join('')+'<span></span>';
+  var rows='';
+  for(var i=0;i<4;i++) rows+=ctRowHtml(i);
+  document.getElementById('ctRows').innerHTML=rows;
+  bindCtDel();
+}
+function bindCtDel(){
+  document.querySelectorAll('#ctRows .ct-del').forEach(function(b){
+    b.onclick=function(){ var r=b.closest('.ct-row'); if(r) r.remove(); };
+  });
+}
+document.getElementById('ctAddBtn').addEventListener('click', function(){
+  var n=document.querySelectorAll('#ctRows .ct-row').length;
+  if(n>=8){ var e=document.getElementById('errBox'); e.textContent='最多填 8 个码，够用了。'; e.style.display='block'; return; }
+  var div=document.createElement('div'); div.innerHTML=ctRowHtml(n);
+  document.getElementById('ctRows').appendChild(div.firstChild);
+  bindCtDel();
+});
+function parseCustomRows(){
+  var rows=[];
+  document.querySelectorAll('#ctRows .ct-row').forEach(function(r){
+    var o={};
+    r.querySelectorAll('.ct-in').forEach(function(inp){
+      var f=inp.dataset.f;
+      if(f==='size') o.size=inp.value.trim();
+      else { var v=parseFloat(inp.value); o[f]=isNaN(v)?null:v; }
+    });
+    if(!o.size) return;
+    var hasNum=Object.keys(o).some(function(k){return k!=='size' && o[k]!=null});
+    if(hasNum) rows.push(o);
+  });
+  return rows;
+}
+function scoreCustomRow(d, r, cal){
+  var score=0, faults=[], eases={};
+  if(cat==='top'){
+    var tC = cal.avg['胸围']!=null ? cal.avg['胸围'] : FIT_TOP[fit];
+    if(r.chest!=null){ eases.chest=r.chest-d.chest; score+=Math.abs(eases.chest-tC); if(eases.chest<2) faults.push({part:'胸围', text:'胸围只剩 '+fmt(eases.chest)+'cm，紧绷勒、抬手就绷'}); }
+    if(r.shoulder!=null){ eases.sd=r.shoulder-d.shoulder; score+=Math.abs(eases.sd-0.5)*1.4; }
+    if(r.len!=null){ eases.len=r.len; score+=Math.abs(r.len-d.height*0.405)*0.4; }
+  } else {
+    var tW = cal.avg['腰围']!=null ? cal.avg['腰围'] : 2.2;
+    var tH = cal.avg['臀围']!=null ? cal.avg['臀围'] : FIT_HIP[fit];
+    var tT = cal.avg['大腿围']!=null ? cal.avg['大腿围'] : (fit==='slim'?6:fit==='loose'?16:11);
+    if(r.waist!=null){ eases.wd=r.waist-d.waist; score+=Math.abs(eases.wd-tW)*1.6; if(eases.wd<-2) faults.push({part:'腰围', text:'腰围差 '+fmt(eases.wd)+'cm，扣不上'}); }
+    if(r.hip!=null){ eases.he=r.hip-d.hip; score+=Math.abs(eases.he-tH); if(eases.he<4) faults.push({part:'臀围', text:'臀围只剩 '+fmt(eases.he)+'cm，卡裆勒臀'}); }
+    if(r.thigh!=null){ eases.te=r.thigh-d.thigh; score+=Math.abs(eases.te-tT)*0.7; if(eases.te<2) faults.push({part:'大腿围', text:'大腿只剩 '+fmt(eases.te)+'cm，勒腿箍肉'}); }
+    if(r.inseam!=null){ eases.ld=r.inseam-d.inseam; score+=Math.abs(eases.ld)*0.6; }
+  }
+  return {row:r, score:score, faults:faults, eases:eases};
+}
+function customParts(d, r, cal){
+  var parts=[], lv={};
+  if(cat==='top'){
+    lv={chest:'',shoulder:'',len:''};
+    if(r.chest!=null){
+      var e=r.chest-d.chest, tag, txt, l='';
+      if(e<4){ tag='紧绷勒'; txt='只剩 '+fmt(e)+'cm 余量，抬手、深呼吸都会绷，扣子/拉链处容易开。'; l='warn'; }
+      else if(e<8){ tag='修身贴合'; txt='余量 '+fmt(e)+'cm，贴着身材走，显胸肌肩线，但吃饱了会有点紧。'; }
+      else if(e<14){ tag='合身舒适'; txt='余量 '+fmt(e)+'cm，不贴不晃，日常穿最舒服的区间。'; }
+      else if(e<=20){ tag='宽松'; txt='余量 '+fmt(e)+'cm，里面还能套一件，松弛感强。'; l='mid'; }
+      else { tag='过大垮'; txt='余量 '+fmt(e)+'cm，整件会垮下来，显邋遢、显人没精神。'; l='warn'; }
+      lv.chest=l;
+      parts.push(partEl('胸围', tag, txt, l, cal.avg['胸围']!=null ? '依据：你那件合身衣服的胸围余量是 '+fmt(cal.avg['胸围'])+'cm。':''));
+      if(customState.typeKey==='apple'){
+        var bad = d.waist >= r.chest-6;
+        parts.push(partEl('腰腹', bad?'勒肚子':'基本够', bad ? '注意：你的腰围 '+d.waist+'cm 已经很接近这件的胸围 '+r.chest+'cm，肚子那里大概率会勒出一圈。建议直接升一码，或者选下摆宽松的款。' : '肚子处大概还剩 '+fmt(r.chest-d.waist)+'cm 左右的空间（上衣腰腹和胸围差不多宽），坐下不勒。', bad?'warn':''));
+      }
+      if(customState.typeKey==='fitness'){
+        parts.push(partEl('腰身', '空着正常', '你胸围比腰围大 '+fmt(d.chest-d.waist)+'cm，这个码的腰身会空出一截——这是倒三角的正常效果，别为了收腰去换小码。', 'mid'));
+      }
+    } else parts.push(partEl('胸围','没数据','这件尺码表没给胸围，这个部位没法判断。','mid'));
+    if(r.shoulder!=null){
+      var sd=r.shoulder-d.shoulder, stag, stxt, sl='';
+      if(sd<-1.5){ stag='窄了吊肩'; stxt='衣服肩比你的肩窄 '+fmt(-sd)+'cm，一抬胳膊就吊着，腋下勒。'; sl='warn'; }
+      else if(sd<=1){ stag='正肩刚好'; stxt='肩线正好落在你肩头上，显得人利索、精神。'; }
+      else if(sd<=3){ stag='微落肩'; stxt='肩线往下掉一点点，休闲感，不显正式。'; sl='mid'; }
+      else { stag='明显落肩'; stxt='落肩很明显，个子不高的话会更显矮、显垮。'; sl='mid'; }
+      lv.shoulder=sl;
+      parts.push(partEl('肩宽', stag, stxt+(d.shoulderEst?'（提醒：你的肩宽是按胸围估的，约 '+fmt(d.shoulder)+'cm，不是实测，肩部判断仅供参考）':''), sl, cal.avg['肩宽']!=null ? '依据：你合身衣服的肩宽差约 '+fmt(cal.avg['肩宽'])+'cm。':''));
+    } else parts.push(partEl('肩宽','没数据','这件尺码表没给肩宽，这个部位没法判断。','mid'));
+    if(r.len!=null){
+      var ltag, ltxt, ll='';
+      if(r.len < d.height*0.38){ ltag='偏短'; ltxt='衣长 '+r.len+'cm，抬手容易露腰，个子高的人尤其明显。'; ll='mid'; }
+      else if(r.len > d.height*0.43){ ltag='偏长盖臀'; ltxt='衣长 '+r.len+'cm 会盖过屁股，腿看着变短。'+(customState.typeKey==='short'?'你这个身高尤其要避开，尽量选短款。':''); ll = customState.typeKey==='short'?'warn':'mid'; }
+      else { ltag='长度正好'; ltxt='衣长 '+r.len+'cm，大概到胯部/臀部上方，比例最利索。'; }
+      lv.len=ll;
+      parts.push(partEl('衣长', ltag, ltxt, ll));
+    } else parts.push(partEl('衣长','没数据','这件尺码表没给衣长，这个部位没法判断。','mid'));
+  } else {
+    lv={waist:'',hip:'',thigh:'',len:''};
+    if(r.waist!=null){
+      var wd=r.waist-d.waist, wtag, wtxt, wl='';
+      if(wd<-2){ wtag='扣不上'; wtxt='裤腰比你的腰小 '+fmt(-wd)+'cm，硬扣会勒出肉、坐下喘不上气，必须升码。'; wl='warn'; }
+      else if(wd<=1){ wtag='刚好'; wtxt='差 '+fmt(wd)+'cm，牛仔和微弹面料正好，无弹面料会稍紧。'; }
+      else if(wd<=3.5){ wtag='舒适'; wtxt='松 '+fmt(wd)+'cm，吃完饭也不勒，最日常的松紧。'; }
+      else { wtag='松，要系皮带'; wtxt='松了 '+fmt(wd)+'cm，不系皮带会往下掉——按臀腿选码经常这样，正常。'; wl='mid'; }
+      lv.waist=wl;
+      parts.push(partEl('腰围', wtag, wtxt, wl, cal.avg['腰围']!=null?'依据：你合身裤子的腰围差约 '+fmt(cal.avg['腰围'])+'cm。':''));
+    } else parts.push(partEl('腰围','没数据','这件尺码表没给腰围，这个部位没法判断。','mid'));
+    if(r.hip!=null){
+      var he=r.hip-d.hip, htag, htxt, hl='';
+      if(he<6){ htag='卡裆勒臀'; htxt='只剩 '+fmt(he)+'cm，一坐下就崩得慌，裆部会磨。升一码。'; hl='warn'; }
+      else if(he<10){ htag='修身'; htxt='余量 '+fmt(he)+'cm，臀型会显出来，活动量大时稍紧。'; }
+      else if(he<=16){ htag='合身'; htxt='余量 '+fmt(he)+'cm，坐、蹲、上下楼都自在。'; }
+      else { htag='宽松'; htxt='余量 '+fmt(he)+'cm，臀部很松，喜欢垂感的没问题。'; hl='mid'; }
+      lv.hip=hl;
+      parts.push(partEl('臀围', htag, htxt, hl, cal.avg['臀围']!=null?'依据：你那条合身裤子的臀围余量是 '+fmt(cal.avg['臀围'])+'cm，这条差不多。':''));
+    } else parts.push(partEl('臀围','没数据','这件尺码表没给臀围，这个部位没法判断。','mid'));
+    if(r.thigh!=null){
+      var te=r.thigh-d.thigh, ttag, ttxt, tl='';
+      if(te<4){ ttag='勒腿'; ttxt='只剩 '+fmt(te)+'cm，大腿会被箍出形状，走路磨、坐下绷。'; tl='warn'; }
+      else if(te<8){ ttag='修身显腿'; ttxt='余量 '+fmt(te)+'cm，腿部线条明显，练腿的人这个效果最显身材。'; }
+      else if(te<=14){ ttag='合身'; ttxt='余量 '+fmt(te)+'cm，不贴腿也不晃，最稳妥。'; }
+      else { ttag='宽松'; ttxt='余量 '+fmt(te)+'cm，裤管里很空，阔腿/直筒的垂感就是这么来的。'; tl='mid'; }
+      lv.thigh=tl;
+      parts.push(partEl('大腿', ttag, ttxt, tl, cal.avg['大腿围']!=null?'依据：你合身裤子的大腿余量约 '+fmt(cal.avg['大腿围'])+'cm。':''));
+    } else parts.push(partEl('大腿','没数据','这件尺码表没给大腿围，这个部位没法判断。','mid'));
+    if(r.inseam!=null){
+      var ld=r.inseam-d.inseam, ltag2, ltxt2, ll2='';
+      if(ld<-6){ ltag2='九分露脚踝'; ltxt2='比你的腿短 '+fmt(-ld)+'cm，露脚踝，显腿长、显利索，秋冬要配长袜。'; }
+      else if(ld<-2){ ltag2='微露脚踝'; ltxt2='短 '+fmt(-ld)+'cm，脚踝若隐若现，最显高的一档。'; }
+      else if(ld<=2){ ltag2='正好到鞋面'; ltxt2='差 '+fmt(ld)+'cm，正好落在鞋面上，不堆不露。'; }
+      else if(ld<=5){ ltag2='轻微堆积'; ltxt2='长 '+fmt(ld)+'cm，脚面会有一点堆褶，休闲款可以接受。'; ll2='mid'; }
+      else { ltag2='拖沓堆脚面'; ltxt2='长了 '+fmt(ld)+'cm，会堆在脚面上显邋遢、显矮。去改裤脚或者换短款。'; ll2='warn'; }
+      lv.len=ll2;
+      parts.push(partEl('裤长', ltag2, ltxt2+(d.inseamEst?'（提醒：裤长是按你的身高估的，你的内腿长估算约 '+fmt(d.inseam)+'cm；想更准，量一条合身裤子的内侧缝长填进来）':''), ll2));
+    } else parts.push(partEl('裤长','没数据','这件尺码表没给裤长，这个部位没法判断。','mid'));
+  }
+  return {parts:parts, lv:lv};
+}
+function customNeighborText(idx){
+  var sc=customState.scored;
+  function desc(s){
+    var e=s.eases, a=[];
+    if(cat==='top'){
+      if(e.chest!==undefined) a.push('胸围余量 '+(e.chest>=0?'+':'')+fmt(e.chest)+'cm');
+      if(e.sd!==undefined) a.push('肩宽差 '+(e.sd>=0?'+':'')+fmt(e.sd)+'cm');
+      if(e.len!==undefined) a.push('衣长 '+fmt(e.len)+'cm');
+    } else {
+      if(e.wd!==undefined) a.push('腰围差 '+(e.wd>=0?'+':'')+fmt(e.wd)+'cm');
+      if(e.he!==undefined) a.push('臀围余量 +'+fmt(e.he)+'cm');
+      if(e.te!==undefined) a.push('大腿余量 +'+fmt(e.te)+'cm');
+    }
+    return a.join('、');
+  }
+  var out=[];
+  if(idx>0) out.push('小一码 '+sc[idx-1].row.size+'：'+desc(sc[idx-1])+'，想要更紧、更修身的人选它，前提是别踩硬伤');
+  if(idx<sc.length-1) out.push('大一码 '+sc[idx+1].row.size+'：'+desc(sc[idx+1])+'，想要更松、更舒服的人选它');
+  return out.length ? '<strong>相邻码对比：</strong>'+out.join('；')+'。' : '这张表只有这一行，没法比相邻码。';
+}
+function customRangeHtml(d, cal){
+  var rows=[];
+  if(cat==='top'){
+    var target = cal.avg['胸围']!=null ? cal.avg['胸围'] : FIT_TOP[fit];
+    var chestRange = cal.avg['胸围']!=null ? [cal.avg['胸围']-3, cal.avg['胸围']+3] : (fit==='slim'?[4,10]:fit==='loose'?[14,20]:[8,14]);
+    rows=[ rangeRow('胸围', d.chest, d.chest+target, d.chest+chestRange[0], d.chest+chestRange[1], '紧绷勒、抬手绷、扣子容易开', '整件垮下来、显邋遢没精神', cal.avg['胸围']!=null),
+      rangeRow('肩宽'+(d.shoulderEst?'（按胸围估）':''), d.shoulder, d.shoulder+0, d.shoulder-1.5, d.shoulder+1, '窄了吊肩、抬胳膊腋下勒', '肩线往下掉显休闲，超过净肩宽 +3cm 就是明显落肩、显矮显垮', cal.avg['肩宽']!=null) ];
+    if(customState.typeKey==='apple') rows.push(rangeRow('腰腹围', d.waist, d.waist+6, d.waist+2, d.waist+12, '勒肚子、坐下勒出一圈', '腰身空荡、显胖显松垮', false));
+    rows.push(rangeRow('衣长（对照身高）', d.height, Math.round(d.height*0.405), Math.round(d.height*0.38), Math.round(d.height*0.43), '偏短、抬手容易露腰', '盖过屁股、腿看着变短', false, '约身高的 38%–43%'));
+  } else {
+    var targetHip = cal.avg['臀围']!=null ? cal.avg['臀围'] : FIT_HIP[fit];
+    var hipRange = cal.avg['臀围']!=null ? [cal.avg['臀围']-3, cal.avg['臀围']+3] : (fit==='slim'?[6,10]:fit==='loose'?[14,20]:[10,16]);
+    var thighRange = fit==='slim'?[4,8]:fit==='loose'?[14,22]:[8,14];
+    if(cal.avg['大腿围']!=null) thighRange=[cal.avg['大腿围']-3, cal.avg['大腿围']+3];
+    rows=[ rangeRow('腰围', d.waist, d.waist+2.2, d.waist+1, d.waist+3.5, '越紧越勒肉，小到净腰围 −2cm 以下就直接扣不上、坐下喘不上气', '松得往下掉、必须系皮带', cal.avg['腰围']!=null),
+      rangeRow('臀围', d.hip, d.hip+targetHip, d.hip+hipRange[0], d.hip+hipRange[1], '卡裆勒臀、一坐下就崩（余量 +6cm 是警戒线）', '臀部太空、没型、显松垮', cal.avg['臀围']!=null),
+      rangeRow('大腿围', d.thigh, d.thigh+(fit==='slim'?6:fit==='loose'?18:11), d.thigh+thighRange[0], d.thigh+thighRange[1], '勒腿、箍出腿形、走路磨', '裤管太空、晃荡没垂感', cal.avg['大腿围']!=null),
+      rangeRow('裤内长'+(d.inseamEst?'（按身高估）':''), d.inseam, d.inseam, d.inseam-2, d.inseam+2, '短过 −6cm 就是九分露脚踝（想要常规款就别选）', '长过 +5cm 就拖沓堆脚面、显矮', false) ];
+  }
+  return rows.join('');
+}
+function customRender(idx){
+  var d=customState.d, cal=customState.cal, sc=customState.scored[idx], r=sc.row;
+  var best=customState.scored[customState.bestIdx];
+  var pr=customParts(d, r, cal);
+  var fitName=({slim:'修身',regular:'合身',loose:'宽松'})[fit];
+  var dims = cat==='top'
+    ? ['成衣胸围 '+(r.chest!=null?r.chest+'cm':'没给'), '肩宽 '+(r.shoulder!=null?r.shoulder+'cm':'没给'), '衣长 '+(r.len!=null?r.len+'cm':'没给')].join(' · ')
+    : ['成衣腰围 '+(r.waist!=null?r.waist+'cm':'没给'), '臀围 '+(r.hip!=null?r.hip+'cm':'没给'), '大腿围 '+(r.thigh!=null?r.thigh+'cm':'没给'), '裤内长 '+(r.inseam!=null?r.inseam+'cm':'没给')].join(' · ');
+  var heroBig, heroSub, summary;
+  if(customState.allFault){
+    heroBig='这款先别买';
+    heroSub='这张表里每个码都有硬伤。最接近的是 '+best.row.size+' 码，卡在：'+best.faults.map(function(f){return f.text}).join('；');
+    summary='这款的版型不适合你：'+customState.stuckText+'。别在这张表里硬凑码——'+(cat==='top' ? '换胸围放松量给得更大的款，或者找有加大码段的同类款再拿尺码表来反推。' : '换直筒或锥形、臀围大腿围给得更多的款，或者找腰围段更大的同类款，再拿它的尺码表来反推。');
+  } else if(idx===customState.bestIdx){
+    heroBig=r.size+' 码';
+    heroSub=dims+'。推荐它，因为它各部位的余量最接近你想要的「'+fitName+'」效果'+(cal.used>0?'（已按你合身衣服的放松量校准）':'')+'，而且没有硬伤。';
+    summary='就买 '+r.size+' 码：这是按你自己的身体数据、从你填的这张尺码表里逐码比出来的，不是套通用表。'+(sc.faults.length?'':'各部位都在舒服区间。');
+  } else {
+    heroBig=r.size+' 码'+(sc.faults.length?'（别选）':'');
+    heroSub=dims+'。工具推荐的是 '+best.row.size+' 码，点回它看对比。';
+    summary=sc.faults.length ? '这个 '+r.size+' 码有硬伤：'+sc.faults.map(function(f){return f.text}).join('；')+'。别选它，推荐的 '+best.row.size+' 码更稳。' : '这个 '+r.size+' 码也能穿，只是余量不如推荐的 '+best.row.size+' 码贴合你想要的「'+fitName+'」效果。拿不准就对照上面的相邻码对比再定。';
+  }
+  if(cat==='top'){
+    var tC = cal.avg['胸围']!=null ? cal.avg['胸围'] : FIT_TOP[fit];
+    var gTop={label:r.size, chest:r.chest!=null?r.chest:d.chest+tC, shoulder:r.shoulder!=null?r.shoulder:d.shoulder, len:r.len!=null?r.len:Math.round(d.height*0.405)};
+    drawFigureTop(d, gTop, {ease:gTop.chest-d.chest, sd:gTop.shoulder-d.shoulder}, pr.lv);
+  } else {
+    var pgB={code:r.size, waist:r.waist!=null?r.waist:d.waist+2.2, hip:r.hip!=null?r.hip:d.hip+12, thigh:r.thigh!=null?r.thigh:d.thigh+11, inseam:r.inseam!=null?r.inseam:d.inseam};
+    drawFigureBottom(d, pgB, {wd:pgB.waist-d.waist, he:pgB.hip-d.hip, te:pgB.thigh-d.thigh}, pr.lv, garment.id);
+  }
+  var verdicts = customState.scored.map(function(s){
+    return s.faults.length ? '<div class="fv">'+s.row.size+' 码别选：'+s.faults.map(function(f){return f.text}).join('；')+'</div>' : '';
+  }).join('');
+  var colNames = cat==='top' ? [['chest','胸围'],['shoulder','肩宽'],['len','衣长']] : [['waist','腰围'],['hip','臀围'],['thigh','大腿围'],['inseam','裤长']];
+  colNames.forEach(function(cn){
+    var any = customState.scored.some(function(s){ return s.row[cn[0]]!=null; });
+    if(!any) verdicts += '<div>这件尺码表没给'+cn[1]+'，这个部位没法判断。</div>';
+  });
+  return {parts:pr.parts, heroBig:heroBig, heroSub:heroSub, summary:summary, rangeHtml:customRangeHtml(d, cal), neighborHtml:customNeighborText(idx), verdicts:verdicts};
+}
+function applyCustomDisplay(idx){
+  if(!customState) return;
+  customState.displayIdx=idx;
+  var cr=customRender(idx);
+  document.getElementById('resBig').textContent=cr.heroBig;
+  document.getElementById('resSub').textContent=cr.heroSub;
+  document.getElementById('partList').innerHTML=cr.parts.join('');
+  document.getElementById('resSummary').textContent=cr.summary;
+  document.getElementById('rangeList').innerHTML=cr.rangeHtml;
+  document.getElementById('neighborBox').innerHTML=cr.neighborHtml;
+  document.getElementById('customVerdicts').innerHTML=cr.verdicts;
+  document.querySelectorAll('#customChips .chip').forEach(function(c, ci){ c.classList.toggle('selected', ci===idx); });
+}
+function buildCustomChips(){
+  var box=document.getElementById('customChips'); box.innerHTML='';
+  customState.scored.forEach(function(s, i){
+    var b=document.createElement('button'); b.type='button';
+    b.className='chip'+(i===customState.bestIdx && !customState.allFault?' selected':'')+(s.faults.length?' fault':'');
+    b.textContent=s.row.size+' 码'+(s.faults.length?' · 别选':(i===customState.bestIdx && !customState.allFault?' · 推荐':''));
+    b.addEventListener('click', function(){ applyCustomDisplay(i); });
+    box.appendChild(b);
+  });
+}
+
+function calculate(keepScroll){
+  var err=document.getElementById('errBox'); err.style.display='none';
+  var d={height:num('inHeight'), weight:num('inWeight'), bodyfat:num('inBodyfat'), chest:num('inChest'), shoulder:num('inShoulder'), waist:num('inWaist'), hip:num('inHip'), thigh:num('inThigh'), inseam:num('inInseam')};
+  var need = cat==='top' ? ['height','chest','waist'] : ['height','waist','hip','thigh'];
+  var names={height:'身高',chest:'胸围',shoulder:'肩宽',waist:'腰围',hip:'臀围',thigh:'大腿围',inseam:'内腿长'};
+  var missing = need.filter(function(k){ return !d[k]; });
+  if(missing.length){ err.textContent='还差这几项没填：'+missing.map(function(k){return names[k]}).join('、')+'。量好填上再算。'; err.style.display='block'; err.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(!selectedType){ err.textContent='先回到第 1 步选一下身材类型（不确定就选「帮我判断」），这样提醒才对得上你。'; err.style.display='block'; err.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  /* Optional-but-hard-to-measure fields: estimate instead of blocking */
+  d.shoulderEst = !d.shoulder; if(d.shoulderEst) d.shoulder = Math.round(d.chest*0.44*10)/10;
+  d.inseamEst = !d.inseam; if(d.inseamEst) d.inseam = Math.round(d.height*0.45*10)/10;
+
+  var cal = getCalibration(d);
+  var cw = document.getElementById('calWarn');
+  cw.innerHTML = cal.ignored.length ? '<div class="note" style="color:var(--warn)">'+cal.ignored.join('<br>')+'</div>' : '';
+
+  var typeKey = selectedType==='auto' ? classify(d) : selectedType;
+  var type = TYPES[typeKey];
+  var parts=[], warnings=0, summary='', remind='';
+
+  document.getElementById('resTypeLine').textContent = (selectedType==='auto' ? '按你的数据判断，你是「'+type.name+'」 · ' : '你的类型：'+type.name+' · ') + garment.name + ' · ' + ({slim:'修身',regular:'合身',loose:'宽松'})[fit];
+
+  document.getElementById('customDisclaimer').style.display = mode==='custom' ? 'block':'none';
+  document.getElementById('genericDisclaimer').style.display = mode==='custom' ? 'none':'block';
+  if(mode!=='custom') document.getElementById('customPicker').style.display='none';
+  if(mode==='custom'){
+    var cRows = parseCustomRows();
+    if(!cRows.length){ err.textContent='先把这件衣服的尺码表填进来：至少填一行——尺码名加上任意一个尺寸数字。'; err.style.display='block'; err.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    var cScored = cRows.map(function(r){ return scoreCustomRow(d, r, cal); });
+    var cBest=-1, cBestScore=1e18;
+    cScored.forEach(function(s,i){ if(!s.faults.length && s.score<cBestScore){ cBestScore=s.score; cBest=i; } });
+    var cAllFault = cBest<0;
+    if(cAllFault){ cBest=0; cBestScore=1e18; cScored.forEach(function(s,i){ if(s.score<cBestScore){ cBestScore=s.score; cBest=i; } }); }
+    var faultCount={};
+    cScored.forEach(function(s){ s.faults.forEach(function(f){ faultCount[f.part]=(faultCount[f.part]||0)+1; }); });
+    var stuckParts=Object.keys(faultCount).sort(function(a,b){return faultCount[b]-faultCount[a]});
+    var stuckText = stuckParts.length ? '主要卡在'+stuckParts.map(function(p){ return p+'（'+cScored.filter(function(s){return s.faults.some(function(f){return f.part===p})}).length+'/'+cScored.length+' 个码都不行）'; }).join('、') : '';
+    customState={d:d, cal:cal, typeKey:typeKey, scored:cScored, bestIdx:cBest, allFault:cAllFault, stuckText:stuckText, displayIdx:cBest};
+    document.getElementById('resTypeLine').textContent = (selectedType==='auto' ? '按你的数据判断，你是「'+type.name+'」 · ' : '你的类型：'+type.name+' · ') + garment.name + ' · ' + ({slim:'修身',regular:'合身',loose:'宽松'})[fit] + ' · 尺码表反推';
+    var cr0=customRender(cBest);
+    document.getElementById('resBig').textContent=cr0.heroBig;
+    document.getElementById('resSub').textContent=cr0.heroSub;
+    document.getElementById('rangeList').innerHTML=cr0.rangeHtml;
+    document.getElementById('neighborBox').innerHTML=cr0.neighborHtml;
+    document.getElementById('customPicker').style.display='block';
+    buildCustomChips();
+    document.getElementById('customVerdicts').innerHTML=cr0.verdicts;
+    document.querySelectorAll('#customChips .chip').forEach(function(c, ci){ c.classList.toggle('selected', ci===cBest); });
+    parts=cr0.parts; summary=cr0.summary; remind=type.core;
+    if(typeKey==='fitness') remind='你的胸围 '+d.chest+'、腰围 '+d.waist+'，差了 '+fmt(d.chest-d.waist)+'cm。记住：上衣永远按胸和肩买，腰空着是对的；真想收腰，找修身剪裁的款，不要减小码。';
+    if(typeKey==='apple') remind='你的腰围 '+d.waist+'cm 已经接近胸围了。买衣服先看最紧的那圈过不过得去，再看其他部位。';
+    if(typeKey==='pear') remind='你的臀围 '+d.hip+'、大腿围 '+d.thigh+'，比腰突出很多。买裤子先对臀围和大腿围，这两个过了再看腰，腰松系皮带就行。';
+  }
+  else if(cat==='top'){
+    var target = FIT_TOP[fit];
+    var calNoteChest='';
+    if(cal.avg['胸围']!=null){ target = cal.avg['胸围']; calNoteChest='（按你合身衣服校准：你穿着舒服的胸围余量约 '+fmt(target)+'cm）'; }
+    var best=null, bestScore=1e9;
+    TOP_SIZES.forEach(function(s){
+      var g={label:s.label, code:s.code, chest:s.chest+garment.adj, shoulder:s.shoulder, len:s.len};
+      var ease=g.chest-d.chest, sd=g.shoulder-d.shoulder;
+      var score=Math.abs(ease-target)+Math.abs(sd-0.5)*1.4;
+      if(score<bestScore){ bestScore=score; best={s:g, ease:ease, sd:sd}; }
+    });
+    var g=best.s;
+    document.getElementById('resBig').textContent = g.label+' 码';
+    document.getElementById('resSub').textContent = (g.code? g.code+' · ':'')+'成衣胸围 '+g.chest+'cm · 肩宽 '+g.shoulder+'cm · 衣长 '+g.len+'cm'+(garment.note?' · '+garment.note:'');
+    // chest
+    var e=best.ease, tag, txt, lvl='';
+    if(e<4){ tag='紧绷勒'; txt='只剩 '+fmt(e)+'cm 余量，抬手、深呼吸都会绷，扣子/拉链处容易开。'; lvl='warn'; warnings++; }
+    else if(e<8){ tag='修身贴合'; txt='余量 '+fmt(e)+'cm，贴着身材走，显胸肌肩线，但吃饱了会有点紧。'; }
+    else if(e<14){ tag='合身舒适'; txt='余量 '+fmt(e)+'cm，不贴不晃，日常穿最舒服的区间。'; }
+    else if(e<=20){ tag='宽松'; txt='余量 '+fmt(e)+'cm，里面还能套一件，松弛感强。'; lvl='mid'; }
+    else { tag='过大垮'; txt='余量 '+fmt(e)+'cm，整件会垮下来，显邋遢、显人没精神。'; lvl='warn'; warnings++; }
+    parts.push(partEl('胸围', tag, txt, lvl, cal.avg['胸围']!=null ? '依据：你那件合身衣服的胸围余量是 '+fmt(cal.avg['胸围'])+'cm，这件差不多，放心。':''));
+    // shoulder
+    var sd=best.sd, stag, stxt, slvl='';
+    if(sd<-1.5){ stag='窄了吊肩'; stxt='衣服肩比你的肩窄 '+fmt(-sd)+'cm，一抬胳膊就吊着，腋下勒。'; slvl='warn'; warnings++; }
+    else if(sd<=1){ stag='正肩刚好'; stxt='肩线正好落在你肩头上，显得人利索、精神。'; }
+    else if(sd<=3){ stag='微落肩'; stxt='肩线往下掉一点点，休闲感，不显正式。'; slvl='mid'; }
+    else { stag='明显落肩'; stxt='落肩很明显，个子不高的话会更显矮、显垮。'; slvl='mid'; }
+    parts.push(partEl('肩宽', stag, stxt+(d.shoulderEst?'（提醒：你的肩宽是按胸围估的，约 '+fmt(d.shoulder)+'cm，不是实测，肩部判断仅供参考）':''), slvl, cal.avg['肩宽']!=null ? '依据：你合身衣服的肩宽差约 '+fmt(cal.avg['肩宽'])+'cm。':''));
+    // waist for apple/fitness
+    if(typeKey==='apple'){
+      var waistEase = g.chest - d.waist; // approx garment waist ~ chest for tees; conservative
+      var wtxt = d.waist >= g.chest-6 ? '注意：你的腰围 '+d.waist+'cm 已经很接近这件的胸围 '+g.chest+'cm，肚子那里大概率会勒出一圈。建议直接升一码，或者选下摆宽松的款。' : '肚子处大概还剩 '+fmt(g.chest-d.waist)+'cm 左右的空间（上衣腰腹和胸围差不多宽），坐下不勒。';
+      parts.push(partEl('腰腹', d.waist>=g.chest-6?'勒肚子':'基本够', wtxt, d.waist>=g.chest-6?'warn':''));
+      if(d.waist>=g.chest-6) warnings++;
+    }
+    if(typeKey==='fitness'){
+      parts.push(partEl('腰身', '空着正常', '你胸围比腰围大 '+fmt(d.chest-d.waist)+'cm，这个码的腰身会空出一截——这是倒三角的正常效果，别为了收腰去换小码，那样胸和肩就穿不下了。想显腰线选有收腰剪裁的款。', 'mid'));
+    }
+    // length
+    var ratio=g.len/d.height, ltag, ltxt, llvl='';
+    if(g.len < d.height*0.38){ ltag='偏短'; ltxt='衣长 '+g.len+'cm，抬手容易露腰，个子高的人尤其明显。'; llvl='mid'; }
+    else if(g.len > d.height*0.43){ ltag='偏长盖臀'; ltxt='衣长 '+g.len+'cm 会盖过屁股，腿看着变短。'+(typeKey==='short'?'你这个身高尤其要避开，尽量选短款。':''); llvl = typeKey==='short'?'warn':'mid'; if(typeKey==='short') warnings++; }
+    else { ltag='长度正好'; ltxt='衣长 '+g.len+'cm，大概到胯部/臀部上方，比例最利索。'; }
+    parts.push(partEl('衣长', ltag, ltxt, llvl));
+    // summary
+    if(warnings>0) summary='这个 '+g.label+' 码有 '+warnings+' 处要注意（上面标红的）。先看标红那条：如果是胸围紧绷或肩窄，建议升到大一码再对比；宁可稍微松一点，也别穿勒的。';
+    else if(typeKey==='obese' && g.label==='3XL') summary='已经推到通用表最大码了。如果穿着还紧，别硬挤——去找专门做加大码的店，或者选宽松版型+有弹力的面料，会舒服很多。';
+    else summary='这个 '+g.label+' 码就是按你想要的「'+({slim:'修身',regular:'合身',loose:'宽松'})[fit]+'」效果推的，各部位都在舒服区间，放心买。'+calNoteChest;
+    remind = type.core;
+    if(typeKey==='fitness') remind='你的胸围 '+d.chest+'、腰围 '+d.waist+'，差了 '+fmt(d.chest-d.waist)+'cm。记住：上衣永远按胸和肩买，腰空着是对的；真想收腰，找修身剪裁的款，不要减小码。';
+    if(typeKey==='apple') remind='你的腰围 '+d.waist+'cm 已经接近胸围了。买上衣先看肚子过不过得去，再看胸；裤子一律选中高腰，低腰会卡在肚子下面、坐下更勒。';
+    if(typeKey==='short') remind='你身高 '+d.height+'cm，围度按码走没问题，输就输在长度。这件衣长 '+g.len+'cm，记住别超过你身高的 43%（约 '+Math.round(d.height*0.43)+'cm），裤子优先九分/短款。';
+    /* range panel + neighbour + figure (top) */
+    var chestRange = cal.avg['胸围']!=null ? [cal.avg['胸围']-3, cal.avg['胸围']+3] : (fit==='slim'?[4,10]:fit==='loose'?[14,20]:[8,14]);
+    var rows=[ rangeRow('胸围', d.chest, d.chest+target, d.chest+chestRange[0], d.chest+chestRange[1], '紧绷勒、抬手绷、扣子容易开', '整件垮下来、显邋遢没精神', cal.avg['胸围']!=null),
+      rangeRow('肩宽'+(d.shoulderEst?'（按胸围估）':''), d.shoulder, d.shoulder+0, d.shoulder-1.5, d.shoulder+1, '窄了吊肩、抬胳膊腋下勒', '肩线往下掉显休闲，超过净肩宽 +3cm 就是明显落肩、显矮显垮', cal.avg['肩宽']!=null) ];
+    if(typeKey==='apple') rows.push(rangeRow('腰腹围', d.waist, d.waist+6, d.waist+2, d.waist+12, '勒肚子、坐下勒出一圈', '腰身空荡、显胖显松垮', false));
+    rows.push(rangeRow('衣长（对照身高）', d.height, Math.round(d.height*0.405), Math.round(d.height*0.38), Math.round(d.height*0.43), '偏短、抬手容易露腰', '盖过屁股、腿看着变短', false, '约身高的 38%–43%'));
+    document.getElementById('rangeList').innerHTML = rows.join('');
+    var ti = TOP_SIZES.findIndex(function(s){return s.label===g.label});
+    var nb=[];
+    if(ti>0){ var sm=TOP_SIZES[ti-1]; nb.push('小一码 '+sm.label+'：胸围余量 '+(fmt(sm.chest+garment.adj-d.chest))+'cm、肩宽差 '+(fmt(sm.shoulder-d.shoulder))+'cm'); }
+    if(ti<TOP_SIZES.length-1){ var lg=TOP_SIZES[ti+1]; nb.push('大一码 '+lg.label+'：胸围余量 +'+(fmt(lg.chest+garment.adj-d.chest))+'cm、肩宽差 '+(fmt(lg.shoulder-d.shoulder))+'cm'); }
+    document.getElementById('neighborBox').innerHTML = '<strong>相邻码对比：</strong>'+(nb.length?nb.join('；')+'。拿不准时，优先选各部位都落在上面可接受范围里的那一码。':'已是边界码，没有相邻码可比。');
+    drawFigureTop(d, g, best, {chest:lvl, shoulder:slvl, len:llvl});
+  } else {
+    /* bottoms */
+    var targetHip = FIT_HIP[fit];
+    if(cal.avg['臀围']!=null) targetHip = cal.avg['臀围'];
+    var lenAdj = lenChoice==='nine' ? -7 : lenChoice==='long' ? 5 : 0;
+    var bestB=null, bestScoreB=1e9;
+    PANT_SIZES.forEach(function(s){
+      var gg={code:s.code, waist:s.waist, hip:s.hip+garment.hipAdj, thigh:s.thigh+garment.thighAdj, inseam:s.inseam+lenAdj};
+      var wd=gg.waist-d.waist, he=gg.hip-d.hip, te=gg.thigh-d.thigh;
+      var score=Math.abs(he-targetHip)+Math.abs(wd-1)*1.6+Math.abs(te-(fit==='slim'?6:fit==='loose'?16:11))*0.7;
+      if(wd<-2) score+=30+(-2-wd)*8;
+      if(he<6) score+=20;
+      if(te<4) score+=15;
+      if(score<bestScoreB){ bestScoreB=score; bestB={s:gg, wd:wd, he:he, te:te}; }
+    });
+    var pg=bestB.s;
+    document.getElementById('resBig').textContent = pg.code+' 码';
+    document.getElementById('resSub').textContent = '成衣腰围 '+pg.waist+'cm · 臀围 '+pg.hip+'cm · 大腿围 '+pg.thigh+'cm · 裤内长 '+pg.inseam+'cm';
+    // waist
+    var wd=bestB.wd, wtag, wtxt, wlvl='';
+    if(wd<-2){ wtag='扣不上'; wtxt='裤腰比你的腰小 '+fmt(-wd)+'cm，硬扣会勒出肉、坐下喘不上气，必须升码。'; wlvl='warn'; warnings++; }
+    else if(wd<=1){ wtag='刚好'; wtxt='差 '+fmt(wd)+'cm，牛仔和微弹面料正好，无弹面料会稍紧。'; }
+    else if(wd<=3.5){ wtag='舒适'; wtxt='松 '+fmt(wd)+'cm，吃完饭也不勒，最日常的松紧。'; }
+    else { wtag='松，要系皮带'; wtxt='松了 '+fmt(wd)+'cm，不系皮带会往下掉——臀腿粗的人按臀选码经常这样，正常。'; wlvl='mid'; }
+    parts.push(partEl('腰围', wtag, wtxt, wlvl, cal.avg['腰围']!=null?'依据：你合身裤子的腰围差约 '+fmt(cal.avg['腰围'])+'cm。':''));
+    // hip
+    var he=bestB.he, htag, htxt, hlvl='';
+    if(he<6){ htag='卡裆勒臀'; htxt='只剩 '+fmt(he)+'cm，一坐下就崩得慌，裆部会磨。升一码。'; hlvl='warn'; warnings++; }
+    else if(he<10){ htag='修身'; htxt='余量 '+fmt(he)+'cm，臀型会显出来，活动量大时稍紧。'; }
+    else if(he<=16){ htag='合身'; htxt='余量 '+fmt(he)+'cm，坐、蹲、上下楼都自在。'; }
+    else { htag='宽松'; htxt='余量 '+fmt(he)+'cm，臀部很松，喜欢垂感的没问题。'; hlvl='mid'; }
+    parts.push(partEl('臀围', htag, htxt, hlvl, cal.avg['臀围']!=null?'依据：你那条合身裤子的臀围余量是 '+fmt(cal.avg['臀围'])+'cm，这条差不多。':''));
+    // thigh
+    var te=bestB.te, ttag, ttxt, tlvl='';
+    if(te<4){ ttag='勒腿'; ttxt='只剩 '+fmt(te)+'cm，大腿会被箍出形状，走路磨、坐下绷。'+(garment.id==='skinny'?'小脚裤对你这腿围就是这个下场，真想穿请升一码并选带弹力的。':''); tlvl='warn'; warnings++; }
+    else if(te<8){ ttag='修身显腿'; ttxt='余量 '+fmt(te)+'cm，腿部线条明显，练腿的人这个效果最显身材。'; }
+    else if(te<=14){ ttag='合身'; ttxt='余量 '+fmt(te)+'cm，不贴腿也不晃，最稳妥。'; }
+    else { ttag='宽松'; ttxt='余量 '+fmt(te)+'cm，裤管里很空，阔腿/直筒的垂感就是这么来的。'; tlvl='mid'; }
+    parts.push(partEl('大腿', ttag, ttxt, tlvl, cal.avg['大腿围']!=null?'依据：你合身裤子的大腿余量约 '+fmt(cal.avg['大腿围'])+'cm。':''));
+    // length
+    var ld=pg.inseam-d.inseam, ltag2, ltxt2, llvl2='';
+    if(ld<-6){ ltag2='九分露脚踝'; ltxt2='比你的腿短 '+fmt(-ld)+'cm，露脚踝，显腿长、显利索，秋冬要配长袜。'; }
+    else if(ld<-2){ ltag2='微露脚踝'; ltxt2='短 '+fmt(-ld)+'cm，脚踝若隐若现，最显高的一档。'; }
+    else if(ld<=2){ ltag2='正好到鞋面'; ltxt2='差 '+fmt(ld)+'cm，正好落在鞋面上，不堆不露。'; }
+    else if(ld<=5){ ltag2='轻微堆积'; ltxt2='长 '+fmt(ld)+'cm，脚面会有一点堆褶，休闲款可以接受。'; llvl2='mid'; }
+    else { ltag2='拖沓堆脚面'; ltxt2='长了 '+fmt(ld)+'cm，会堆在脚面上显邋遢、显矮。去改裤脚或者换九分款。'; llvl2='warn'; warnings++; }
+    parts.push(partEl('裤长', ltag2, ltxt2+(d.inseamEst?'（提醒：裤长是按你的身高估的，你的内腿长估算约 '+fmt(d.inseam)+'cm；想更准，量一条你最合身裤子的内侧缝长填进来）':''), llvl2));
+    if(garment.id==='skinny' && (typeKey==='pear' || d.thigh>=60)){
+      parts.push(partEl('版型提醒','小脚裤慎选','你的大腿围 '+d.thigh+'cm，小脚裤脚口收得窄，穿脱费劲、坐下勒腿。真喜欢这个效果：选带弹力的、按大腿围升码，腰松了系皮带。更稳的是锥形裤，上宽下收，效果接近但舒服得多。','warn'));
+    }
+    if(warnings>0) summary='这个 '+pg.code+' 码有 '+warnings+' 处标红要注意。如果是扣不上/卡裆/勒腿，别将就——升一码，或者换直筒/锥形再算一次对比。裤子宁松勿紧，松了能系皮带，紧了真穿不了。';
+    else if(typeKey==='obese' && pg.code===40) summary='已经推到通用表最大码 40 码了。还紧的话，去找大码专做店，重点看腰围和大腿围两个数，别只看码数。';
+    else summary='这条 '+pg.code+' 码按你想要的「'+({slim:'修身',regular:'合身',loose:'宽松'})[fit]+'」推的，腰、臀、腿、长度都在舒服区间。';
+    remind = type.core;
+    if(typeKey==='pear') remind='你的臀围 '+d.hip+'、大腿围 '+d.thigh+'，比腰突出很多。以后买裤子养成习惯：先对臀围和大腿围，这两个过了再看腰，腰松系皮带就行。';
+    if(typeKey==='apple') remind='你的腰围 '+d.waist+'cm，买裤子先保腰和臀，选中高腰。低腰小脚千万别碰——会卡在肚子下面，坐下勒得慌。';
+    if(typeKey==='fitness') remind='健身身材买裤子最大的坑是大腿：按腰围选必勒腿。这条是先保大腿推的，腰围差 '+fmt(bestB.wd)+'cm，'+(bestB.wd>3.5?'系条皮带就解决了。':'基本刚好。');
+    if(typeKey==='short') remind='你身高 '+d.height+'cm，裤长是你的命门。这条裤内长 '+pg.inseam+'cm，对比你的内腿长 '+d.inseam+'cm——长了就果断改裤脚，堆在脚面最显矮。';
+    /* range panel + neighbour + figure (bottom) */
+    var hipRange = cal.avg['臀围']!=null ? [cal.avg['臀围']-3, cal.avg['臀围']+3] : (fit==='slim'?[6,10]:fit==='loose'?[14,20]:[10,16]);
+    var thighRange = fit==='slim'?[4,8]:fit==='loose'?[14,22]:[8,14];
+    if(cal.avg['大腿围']!=null) thighRange=[cal.avg['大腿围']-3, cal.avg['大腿围']+3];
+    var rowsB=[ rangeRow('腰围', d.waist, d.waist+2.2, d.waist+1, d.waist+3.5, '越紧越勒肉，小到净腰围 −2cm 以下就直接扣不上、坐下喘不上气', '松得往下掉、必须系皮带', cal.avg['腰围']!=null),
+      rangeRow('臀围', d.hip, d.hip+targetHip, d.hip+hipRange[0], d.hip+hipRange[1], '卡裆勒臀、一坐下就崩（余量 +6cm 是警戒线）', '臀部太空、没型、显松垮', cal.avg['臀围']!=null),
+      rangeRow('大腿围', d.thigh, d.thigh+(fit==='slim'?6:fit==='loose'?18:11), d.thigh+thighRange[0], d.thigh+thighRange[1], '勒腿、箍出腿形、走路磨', '裤管太空、晃荡没垂感', cal.avg['大腿围']!=null),
+      rangeRow('裤内长'+(d.inseamEst?'（按身高估）':''), d.inseam, d.inseam, d.inseam-2, d.inseam+2, '短过 −6cm 就是九分露脚踝（想要常规款就别选）', '长过 +5cm 就拖沓堆脚面、显矮', false) ];
+    document.getElementById('rangeList').innerHTML = rowsB.join('');
+    var pi = PANT_SIZES.findIndex(function(s){return s.code===pg.code});
+    var nbB=[];
+    if(pi>0){ var smB=PANT_SIZES[pi-1]; nbB.push('小一码 '+smB.code+'：腰围差 '+(fmt(smB.waist-d.waist))+'cm、臀围余量 +'+(fmt(smB.hip+garment.hipAdj-d.hip))+'cm、大腿余量 +'+(fmt(smB.thigh+garment.thighAdj-d.thigh))+'cm'); }
+    if(pi<PANT_SIZES.length-1){ var lgB=PANT_SIZES[pi+1]; nbB.push('大一码 '+lgB.code+'：腰围差 '+(fmt(lgB.waist-d.waist))+'cm、臀围余量 +'+(fmt(lgB.hip+garment.hipAdj-d.hip))+'cm、大腿余量 +'+(fmt(lgB.thigh+garment.thighAdj-d.thigh))+'cm'); }
+    document.getElementById('neighborBox').innerHTML = '<strong>相邻码对比：</strong>'+(nbB.length?nbB.join('；')+'。裤子宁松勿紧：松了系皮带，紧了真穿不了。':'已是边界码，没有相邻码可比。');
+    drawFigureBottom(d, pg, bestB, {waist:wlvl, hip:hlvl, thigh:tlvl, len:llvl2}, garment.id);
+  }
+
+  document.getElementById('partList').innerHTML = parts.join('');
+  document.getElementById('resSummary').textContent = summary;
+  document.getElementById('remindTitle').textContent = '给「'+type.name+'」的专属提醒';
+  if(d.bodyfat!=null && d.bodyfat>=28) remind += ' 你填的体脂率是 '+fmt(d.bodyfat)+'%，偏高——选码先保腰腹过得去，其次才是胸和肩，别按胸围硬选小码。';
+  document.getElementById('remindText').textContent = remind;
+  /* Key summary: hard rules with this person's own numbers, usable for any future purchase */
+  var lenMax=Math.round(d.height*0.43), lenMin=Math.round(d.height*0.38);
+  var rules=[];
+  if(typeKey==='short'){
+    rules=['衣长别超过 <b>'+lenMax+'cm</b>（你身高 '+d.height+'cm ×0.43），超过就盖住臀、显得腿短；为了显比例，衣长宁短勿长。',
+      '裤长优先九分或正好到鞋面：裤内长别超过 <b>'+fmt(d.inseam+2)+'cm</b>'+(d.inseamEst?'（内腿长按身高估）':'')+'，堆在脚面最显矮，长了就改裤脚。',
+      '围度别将就：成衣胸围至少 <b>'+fmt(d.chest+8)+'cm</b>（净胸围 +8），你身板厚，选小了先勒胸和背。',
+      '成衣肩宽别低于 <b>'+fmt(d.shoulder-1.5)+'cm</b>，窄了吊肩显局促；正肩最利索。'];
+  } else if(typeKey==='fitness'){
+    rules=['成衣肩宽别低于 <b>'+fmt(d.shoulder-1)+'cm</b>（你的净肩宽 −1），低于这个数就是收肩，会显得头大；正肩最精神，落肩别超过 <b>'+fmt(d.shoulder+3)+'cm</b>，不然垮。',
+      '成衣胸围至少 <b>'+fmt(d.chest+8)+'cm</b>（净胸围 +8 起步），你胸腰差 '+fmt(d.chest-d.waist)+'cm，上衣永远按胸和肩买，腰空着是正常的，绝不为了收腰减码。',
+      '裤子先保大腿：成衣大腿围至少 <b>'+fmt(d.thigh+6)+'cm</b>（净大腿围 +6），按腰围选码必勒腿；腰松了系皮带就行。',
+      '衣长别超过 <b>'+lenMax+'cm</b>，盖过臀会把练出来的比例压没。'];
+  } else if(typeKey==='apple'){
+    rules=['成衣腰围别低于 <b>'+fmt(d.waist+2)+'cm</b>（净腰围 +2），低于就勒肚子、坐下难受——你买任何下装，先看这一条。',
+      '上衣先看肚子过不过得去：成衣胸围至少 <b>'+fmt(Math.max(d.chest+6, d.waist+6))+'cm</b>，肚子那圈过不去，胸再合身也白搭。',
+      '别买低腰裤：一律选中高腰，裤腰至少 <b>'+fmt(d.waist+1)+'cm</b>，低腰会卡在肚子下面、坐下更勒。',
+      '衣长要能盖住肚子，别低于 <b>'+Math.round(d.height*0.40)+'cm</b>，短了肚子露出来更显胖。'];
+  } else if(typeKey==='pear'){
+    rules=['成衣臀围余量别低于 <b>8cm</b>：成衣臀围至少 <b>'+fmt(d.hip+8)+'cm</b>，低于就卡裆勒臀。',
+      '成衣大腿围余量别低于 <b>5cm</b>：至少 <b>'+fmt(d.thigh+5)+'cm</b>，低于就箍腿、走路磨。',
+      '买裤子顺序记死：先看臀围、大腿围，这两个过了再看腰；腰围合适排第二，腰差到 <b>'+fmt(d.waist+3.5)+'cm</b> 以内系皮带都能解决。',
+      '裤内长守住 <b>'+fmt(d.inseam-2)+'–'+fmt(d.inseam+2)+'cm</b>，直筒和锥形最稳，小脚裤必须带弹力才考虑。'];
+  } else if(typeKey==='slim'){
+    rules=['衣长别短于 <b>'+lenMin+'cm</b>（你身高 ×0.38），短了更显单薄、显局促。',
+      '别选 oversize：成衣胸围别超过 <b>'+fmt(d.chest+14)+'cm</b>，再大就晃荡没精神；合身码就是你的码。',
+      '成衣肩宽别低于 <b>'+fmt(d.shoulder-1)+'cm</b>，你骨架小，肩再窄就撑不起衣服、显头大。',
+      '裤腰守住 <b>'+fmt(d.waist+1)+'–'+fmt(d.waist+3)+'cm</b>，松过这个数裤子会往下掉、堆在胯上更显瘦。'];
+  } else if(typeKey==='obese'){
+    rules=['每个部位先保下限余量：成衣胸围 ≥ <b>'+fmt(d.chest+8)+'cm</b>、裤腰 ≥ <b>'+fmt(d.waist+2)+'cm</b>、成衣大腿围 ≥ <b>'+fmt(d.thigh+5)+'cm</b>，低于下限的直接 pass，宁可大一码。',
+      '成衣臀围至少 <b>'+fmt(d.hip+8)+'cm</b>，坐下、蹲下才不崩裆。',
+      '面料优先带弹力的，无弹的同码要再留 <b>2cm</b> 余量；版型选宽松款，别碰修身小脚。',
+      '衣长别超过 <b>'+lenMax+'cm</b> 也别短于 <b>'+lenMin+'cm</b>，太长显拖沓、太短勒肚子露腰。'];
+  } else {
+    rules=['衣长守住 <b>'+lenMin+'–'+lenMax+'cm</b>（你身高的 38%–43%），到胯部最利索，盖过臀显腿短、短过这个数显局促。',
+      '成衣肩宽守住 <b>'+fmt(d.shoulder-1.5)+'–'+fmt(d.shoulder+1)+'cm</b>，正肩最精神；低于下限吊肩、高于上限落肩显垮。',
+      '裤腰守住 <b>'+fmt(d.waist+1)+'–'+fmt(d.waist+3.5)+'cm</b>，这个区间吃饭不勒、不用猛系皮带；臀围余量至少留 <b>8cm</b>（成衣臀围 ≥ '+fmt(d.hip+8)+'cm）。',
+      '裤内长守住 <b>'+fmt(d.inseam-2)+'–'+fmt(d.inseam+2)+'cm</b>，正好到鞋面，不堆不露。'];
+  }
+  if(d.bodyfat!=null && d.bodyfat<=15 && typeKey!=='fitness'){
+    rules.push('健身加一条：你体脂率只有 <b>'+fmt(d.bodyfat)+'%</b>，围度是肌肉撑的——成衣肩宽下限按 <b>'+fmt(d.shoulder-1)+'cm</b>、胸围放松量下限按 <b>+8cm</b>（成衣胸围 ≥ '+fmt(d.chest+8)+'cm）算，别按体重去买大码。');
+  }
+  if(d.bodyfat!=null && d.bodyfat<=15 && typeKey==='fitness'){
+    rules.push('你体脂率 <b>'+fmt(d.bodyfat)+'%</b>，上面的余量下限已经按肌肉量给过了；练背练腿涨了围度，先重测胸围和大腿围再套这几条。');
+  }
+  document.getElementById('keyTitle').textContent = '关键总结：你是「'+type.name+'」，记住这几条';
+  document.getElementById('keyList').innerHTML = rules.map(function(r){ return '<li style="margin:4px 0">'+r+'</li>'; }).join('');
+  var fbox=document.getElementById('fitnessBox');
+  if(d.bodyfat!=null && d.bodyfat<=15){
+    fbox.style.display='block';
+    var ftxt='你填的体脂率是 '+fmt(d.bodyfat)+'%，体重不轻但那是肌肉，不是胖——按健身身材选码就对了。你的胸围 '+d.chest+'cm、腰围 '+d.waist+'cm，胸腰差 '+fmt(d.chest-d.waist)+'cm。';
+    if(cat==='top' && garment.id==='shirt') ftxt+=' 你肩背偏厚，买衬衫重点防扣子绷开：选胸围余量至少 8cm 的，或带一点弹力的面料，抬手、扩胸时才不崩。';
+    else if(cat==='top') ftxt+=' 上衣永远先保肩和胸：肩宽 '+(d.shoulderEst?'（按胸围估）约 ':'')+fmt(d.shoulder)+'cm，码选小了先勒的就是肩和背；优先选有弹力的面料。';
+    else ftxt+=' 你的大腿围 '+d.thigh+'cm 是肌肉不是肉，裤子大腿围宁松勿紧：余量至少留 6cm 以上，优先锥形/直筒带弹力的款，按腰围选码必勒腿。';
+    if(typeKey!=='fitness') ftxt+=' （你手动选的类型是「'+type.name+'」，这块提醒按你的体脂数据单独给。）';
+    document.getElementById('fitnessText').textContent = ftxt;
+  } else fbox.style.display='none';
+  var banner=document.getElementById('calBanner');
+  if(cal.used>0){ banner.style.display='block'; banner.textContent='✓ 已按你 '+cal.used+' 件合身衣服校准（只在本次打开内有效，不保存不上传）'; }
+  else banner.style.display='none';
+  var res=document.getElementById('result'); res.style.display='block';
+  updateSteps();
+  if(!keepScroll) res.scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('calcBtn').addEventListener('click', function(){ calculate(false); });
+</script>
+<script>
+(function(){
+  var parts=['wj','zf','k11','05'];
+  var overlay=document.getElementById('wxOverlay');
+  var idText=document.getElementById('wxIdText');
+  var copyBtn=document.getElementById('wxCopyBtn');
+  var note=document.getElementById('wxCopiedNote');
+  function openModal(){
+    idText.textContent=parts.join('');
+    copyBtn.textContent='复制微信号';
+    note.textContent='';
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden','false');
+  }
+  function closeModal(){
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden','true');
+  }
+  document.getElementById('wxOpenBtn').addEventListener('click', openModal);
+  document.getElementById('wxCloseBtn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e){ if(e.target===overlay) closeModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && overlay.classList.contains('open')) closeModal(); });
+  copyBtn.addEventListener('click', function(){
+    var val=parts.join('');
+    function done(){ copyBtn.textContent='已复制 ✓'; note.textContent='已复制，去微信粘贴搜索就能加我'; }
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=val; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(err){ note.textContent='复制没成功，长按上面号码手动复制'; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(val).then(done, fallback);
+    } else fallback();
+  });
+})();
+</script>
+<script>
+/* ---- 尺码表拍照识别（路线一：纯前端 OCR 预填，测试版） ---- */
+function normText(s){
+  return String(s||'').replace(/\s+/g,'')
+    .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+    .replace(/．/g,'.').replace(/，/g,'');
+}
+var OCR_COLS={
+  top:[['chest','胸围',60,180],['shoulder','肩宽',30,70],['len','衣长',40,120]],
+  bottom:[['waist','腰围',50,160],['hip','臀围',60,180],['thigh','大腿',30,100],['inseam','裤长',40,120],['inseam','内长',40,120]]
+};
+var HEADER_KEYS=[['尺码','size'],['号型','size'],['规格','size'],['胸围','chest'],['肩宽','shoulder'],['衣长','len'],['袖长','_sleeve'],['腰围','waist'],['臀围','hip'],['大腿','thigh'],['裤长','inseam'],['内长','inseam']];
+var SIZE_RE=/^(XS|S|M|L|XL|XXL|XXXL|[2-9]XL)$/i;
+var HAOTYPE_RE=/^\d{2,3}\/\d{2,3}[A-Z]?$/;
+function parseChartWords(words, cat){
+  var cols=OCR_COLS[cat];
+  var order=[], rangeOf={};
+  cols.forEach(function(c){ if(order.indexOf(c[0])<0) order.push(c[0]); rangeOf[c[0]]=[c[2],c[3]]; });
+  var ws=words.map(function(w){
+    return {t:normText(w.text), conf:w.confidence||0,
+      x0:w.bbox.x0, x1:w.bbox.x1, y0:w.bbox.y0, y1:w.bbox.y1,
+      cx:(w.bbox.x0+w.bbox.x1)/2, cy:(w.bbox.y0+w.bbox.y1)/2};
+  }).filter(function(w){return w.t.length>0;});
+  if(!ws.length) return [];
+  var heights=ws.map(function(w){return w.y1-w.y0;}).sort(function(a,b){return a-b;});
+  var medH=heights[Math.floor(heights.length/2)]||20;
+  var sorted=ws.slice().sort(function(a,b){return a.cy-b.cy || a.cx-b.cx;});
+  var lines=[];
+  sorted.forEach(function(w){
+    var placed=false;
+    for(var i=0;i<lines.length;i++){
+      if(Math.abs(lines[i].cy-w.cy)<=Math.max(10,medH*0.7)){ lines[i].words.push(w); placed=true; break; }
+    }
+    if(!placed) lines.push({cy:w.cy, words:[w]});
+  });
+  lines.forEach(function(l){ l.words.sort(function(a,b){return a.cx-b.cx;}); });
+  var colCenter={}, headerIdx=-1;
+  for(var li=0; li<lines.length; li++){
+    var chars=[];
+    lines[li].words.forEach(function(w){
+      var step=(w.x1-w.x0)/Math.max(1,w.t.length);
+      for(var k=0;k<w.t.length;k++) chars.push({ch:w.t[k], cx:w.x0+step*(k+0.5)});
+    });
+    var str=chars.map(function(c){return c.ch;}).join('');
+    var found={};
+    HEADER_KEYS.forEach(function(hk){
+      var idx=str.indexOf(hk[0]);
+      if(idx>=0){
+        var cx=0; for(var k=0;k<hk[0].length;k++) cx+=chars[idx+k].cx;
+        found[hk[1]]=cx/hk[0].length;
+      }
+    });
+    var nf=Object.keys(found).filter(function(f){return f!=='size';}).length;
+    if(nf>=2){ colCenter=found; headerIdx=li; break; }
+  }
+  var hasCols=Object.keys(colCenter).filter(function(f){return order.indexOf(f)>=0;}).length>=2;
+  var rows=[];
+  lines.forEach(function(line, idx){
+    if(idx<=headerIdx) return;
+    var size=null, sizeConf=100, used={}, nums=[];
+    line.words.forEach(function(w, wi){
+      if(SIZE_RE.test(w.t)){ if(!size){ size=w.t.toUpperCase(); sizeConf=w.conf; } used[wi]=1; }
+      else if(HAOTYPE_RE.test(w.t)){ if(!size){ size=w.t.toUpperCase(); sizeConf=w.conf; } used[wi]=1; }
+    });
+    line.words.forEach(function(w, wi){
+      if(used[wi]) return;
+      var m=w.t.match(/\d+(?:\.\d+)?/g);
+      if(m) m.forEach(function(s){ nums.push({val:parseFloat(s), cx:w.cx, conf:w.conf}); });
+    });
+    if(!size && cat==='bottom'){
+      for(var i=0;i<nums.length;i++){
+        if(nums[i].val>=26&&nums[i].val<=48&&nums[i].val===Math.floor(nums[i].val)){ size=String(nums[i].val); sizeConf=nums[i].conf; nums.splice(i,1); break; }
+      }
+    }
+    if(!size || nums.length===0) return;
+    var row={size:size, _low:{}};
+    if(sizeConf<65) row._low.size=true;
+    if(hasCols){
+      nums.forEach(function(n){
+        var best=null, bd=1e9;
+        order.forEach(function(f){
+          if(colCenter[f]==null) return;
+          var d=Math.abs(n.cx-colCenter[f]);
+          if(d<bd){bd=d;best=f;}
+        });
+        if(best && row[best]==null){
+          row[best]=n.val;
+          var rg=rangeOf[best];
+          if(n.conf<65 || n.val<rg[0] || n.val>rg[1]) row._low[best]=true;
+        }
+      });
+    }else{
+      nums.slice(0,order.length).forEach(function(n,i){
+        var f=order[i]; row[f]=n.val; row._low[f]='maybe';
+      });
+    }
+    if(order.some(function(f){return row[f]!=null;})) rows.push(row);
+  });
+  return rows.slice(0,8);
+}
+var ocrWorkerPromise=null;
+function ocrStatus(msg, isErr){
+  var el=document.getElementById('ocrStatus');
+  el.textContent=msg;
+  el.className='ocr-status'+(isErr?' err':'');
+}
+function loadTesseract(){
+  return new Promise(function(resolve, reject){
+    if(window.Tesseract){ resolve(); return; }
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=function(){ resolve(); };
+    s.onerror=function(){ reject(new Error('识别组件下载失败，请检查网络后重试')); };
+    document.head.appendChild(s);
+  });
+}
+function getOcrWorker(){
+  if(ocrWorkerPromise) return ocrWorkerPromise;
+  ocrWorkerPromise=loadTesseract().then(function(){
+    return Tesseract.createWorker('chi_sim+eng', 1, {
+      workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+      corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
+      langPath:'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@main',
+      gzip:false,
+      logger:function(m){
+        if(m.status==='recognizing text') ocrStatus('识别中… '+Math.round((m.progress||0)*100)+'%');
+        else if(m.status) ocrStatus('正在加载识别组件（第一次约 9 MB）…');
+      }
+    }).then(function(w){
+      return w.setParameters({tessedit_pageseg_mode:'6'}).then(function(){ return w; });
+    });
+  });
+  return ocrWorkerPromise;
+}
+function imageToCanvas(file, lineRemoval){
+  return new Promise(function(resolve, reject){
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      var targetW=1600;
+      var scale=targetW/img.naturalWidth;
+      if(img.naturalWidth>2200) scale=2200/img.naturalWidth;
+      if(scale>3) scale=3;
+      var cw=Math.round(img.naturalWidth*scale), ch=Math.round(img.naturalHeight*scale);
+      var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+      var ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,cw,ch);
+      ctx.drawImage(img,0,0,cw,ch);
+      URL.revokeObjectURL(url);
+      var id=ctx.getImageData(0,0,cw,ch), d=id.data;
+      var i, v;
+      for(i=0;i<d.length;i+=4){ v=(d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114); d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; }
+      if(lineRemoval){
+        var dark=function(x,y){ return d[(y*cw+x)*4]<160; };
+        var x, y, cnt;
+        for(y=0;y<ch;y++){ cnt=0; for(x=0;x<cw;x++){ if(dark(x,y)) cnt++; } if(cnt>cw*0.5){ for(x=0;x<cw;x++){ var j=(y*cw+x)*4; d[j]=d[j+1]=d[j+2]=255; } } }
+        for(x=0;x<cw;x++){ cnt=0; for(y=0;y<ch;y++){ if(dark(x,y)) cnt++; } if(cnt>ch*0.5){ for(y=0;y<ch;y++){ var j2=(y*cw+x)*4; d[j2]=d[j2+1]=d[j2+2]=255; } } }
+      }
+      ctx.putImageData(id,0,0);
+      resolve(cv);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('图片读取失败，换一张试试')); };
+    img.src=url;
+  });
+}
+function fillCustomFromOcr(rows){
+  buildCustomTable();
+  var rowEls=document.querySelectorAll('#ctRows .ct-row');
+  var need=rows.length;
+  var guard=0;
+  while(document.querySelectorAll('#ctRows .ct-row').length<need && guard<8){
+    var n=document.querySelectorAll('#ctRows .ct-row').length;
+    var div=document.createElement('div'); div.innerHTML=ctRowHtml(n);
+    document.getElementById('ctRows').appendChild(div.firstChild);
+    guard++;
+  }
+  bindCtDel();
+  rowEls=document.querySelectorAll('#ctRows .ct-row');
+  rowEls.forEach(function(r){
+    r.querySelectorAll('.ct-in').forEach(function(inp){ inp.value=''; inp.classList.remove('ocr-low','ocr-maybe'); });
+  });
+  var lowCount=0;
+  rows.forEach(function(row, i){
+    var r=rowEls[i]; if(!r) return;
+    r.querySelectorAll('.ct-in').forEach(function(inp){
+      var f=inp.dataset.f;
+      if(row[f]==null) return;
+      inp.value=row[f];
+      if(row._low && row._low[f]===true){ inp.classList.add('ocr-low'); lowCount++; }
+      else if(row._low && row._low[f]==='maybe'){ inp.classList.add('ocr-maybe'); lowCount++; }
+    });
+  });
+  return lowCount;
+}
+document.getElementById('ocrBtn').addEventListener('click', function(){
+  document.getElementById('ocrFile').click();
+});
+document.getElementById('ocrFile').addEventListener('change', function(){
+  var file=this.files && this.files[0];
+  this.value='';
+  if(!file) return;
+  var btn=document.getElementById('ocrBtn');
+  btn.disabled=true; btn.textContent='识别中…';
+  ocrStatus('正在准备…');
+  getOcrWorker().then(function(worker){
+    return imageToCanvas(file, false).then(function(cv){
+      return worker.recognize(cv);
+    }).then(function(res){
+      var rows=parseChartWords(res.data.words, cat);
+      if(rows.length>=2) return rows;
+      ocrStatus('第一遍没读清楚，正在换一种方式重试…');
+      return imageToCanvas(file, true).then(function(cv2){
+        return worker.recognize(cv2);
+      }).then(function(res2){
+        var rows2=parseChartWords(res2.data.words, cat);
+        return rows2.length>rows.length ? rows2 : rows;
+      });
+    });
+  }).then(function(rows){
+    btn.disabled=false; btn.textContent='📷 拍尺码表，自动填表（测试中）';
+    if(!rows.length){
+      ocrStatus('没识别出尺码表。试试：截图时只截表格部分、图放正、别太糊；或者先裁掉表格的粗黑边框再试。实在不行就手动填吧。', true);
+      return;
+    }
+    var low=fillCustomFromOcr(rows);
+    ocrStatus('识别出 '+rows.length+' 行，已填进下面的表。'+(low>0 ? '有 '+low+' 个格子标了黄，那是识别没把握的，请对着原图核对一眼，改完再点「看看我该买几码」。' : '没有标黄的格子，但保险起见还是对着原图扫一眼再算。'));
+    document.getElementById('ctRows').scrollIntoView({behavior:'smooth', block:'center'});
+  }).catch(function(e){
+    btn.disabled=false; btn.textContent='📷 拍尺码表，自动填表（测试中）';
+    ocrStatus((e && e.message) ? e.message : '识别失败，请重试或手动填表。', true);
+  });
+});
+</script>
+</body>
+</html>
